@@ -1,0 +1,15 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (default build args, INSTALL_PI=true)
+        run: docker build -t yoloimage .
+      # No test step yet: the repo has no tests. Add one with the first test.
