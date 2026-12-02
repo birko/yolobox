@@ -434,6 +434,7 @@ token). Leave `CLAUDE_LOCAL_LLM` unset/`false` to keep Claude Code on the hosted
 
 ### 2026-12-02
 
+- **A rebuilt image now updates `~/.pi` in an existing workspace.** `~/.pi` is persisted under `/workspace/.home`, so until now a container from a newer image kept the extensions and shipped pi skills the *first* image put there. On a new container the entrypoint now copies the image's `~/.pi/agent/extensions/*` and `~/.pi/agent/skills/*` into the workspace, keeps each extension's generated `config.json`, and removes items an earlier image shipped that this one no longer does (tracked in `~/.pi/.yolobox-shipped`). Everything else in `~/.pi` — `models.json`, sessions, logins, your own skills, symlinked skills — is left alone. An edited shipped skill is replaced by the image's version: keep customizations in a skill with its own name. Recreating from the same image copies nothing.
 - **Smaller image: npm caches are no longer kept.** The global pi install and the two extension installs now clean npm's cache in the same build step, so `/root/.npm` and `~/.npm` no longer ship in the image. The default image shrinks by about 227 MB (summed layer sizes); nothing the box does changes.
 
 ### 2026-10-29

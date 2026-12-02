@@ -74,6 +74,76 @@ LINK_FILES=(.tmux.conf .claude.json .bash_history)
 # Directories: ensure the symlink target exists so tools can write into it.
 LINK_DIRS=(.tmux .pi .claude .local/share/tmux/resurrect)
 
+# Image-owned parts of ~/.pi: every direct child of these directories in the image.
+PI_SHIPPED_PARENTS=(agent/extensions agent/skills)
+PI_SHIPPED_LIST=".yolobox-shipped"
+PI_SHIPPED_STAMP=".yolobox-shipped-stamp"
+
+list_shipped_pi() {
+    local root="$1" parent entry
+    for parent in "${PI_SHIPPED_PARENTS[@]}"; do
+        for entry in "$root/$parent"/*; do
+            if [ -d "$entry" ] && [ ! -L "$entry" ]; then
+                echo "$parent/$(basename "$entry")"
+            fi
+        done
+    done
+    return 0
+}
+
+stamp_shipped_pi() {
+    local root="$1" parent
+    for parent in "${PI_SHIPPED_PARENTS[@]}"; do
+        if [ -d "$root/$parent" ]; then
+            find "$root/$parent" -printf "$parent/%P %s %T@\n"
+        fi
+    done | sort | sha1sum | cut -d' ' -f1
+}
+
+# Bring image-owned ~/.pi content from a new container's image copy ($1) into the persisted
+# copy ($2). Shipped items are replaced (an extension keeps its generated config.json),
+# items an earlier image shipped and this one does not are removed, and anything that is a
+# symlink (e.g. lifecycle skills linked by their installer) or not on the shipped lists is
+# left alone.
+refresh_shipped_pi() {
+    local src="$1" dst="$2" stamp name keep
+    stamp="$(stamp_shipped_pi "$src")"
+    if [ -f "$dst/$PI_SHIPPED_STAMP" ] && [ "$(cat "$dst/$PI_SHIPPED_STAMP")" = "$stamp" ]; then
+        return 0
+    fi
+    echo "entrypoint: refreshing image-owned ~/.pi content (extensions, shipped skills)"
+    local new_list
+    new_list="$(list_shipped_pi "$src")"
+    while IFS= read -r name; do
+        [ -n "$name" ] || continue
+        if [ -L "$dst/$name" ]; then continue; fi
+        keep=""
+        if [ -f "$dst/$name/config.json" ]; then
+            keep="$(mktemp)"
+            cp -p "$dst/$name/config.json" "$keep"
+        fi
+        mkdir -p "$(dirname "$dst/$name")"
+        rm -rf "${dst:?}/$name"
+        cp -a "$src/$name" "$dst/$name"
+        if [ -n "$keep" ]; then mv "$keep" "$dst/$name/config.json"; fi
+    done <<< "$new_list"
+    if [ -f "$dst/$PI_SHIPPED_LIST" ]; then
+        while IFS= read -r name; do
+            case "$name" in
+                *..*) continue ;;
+                agent/extensions/?*|agent/skills/?*) ;;
+                *) continue ;;
+            esac
+            if grep -qxF -- "$name" <<< "$new_list"; then continue; fi
+            if [ -L "$dst/$name" ]; then continue; fi
+            echo "entrypoint: removing $name (no longer shipped by the image)"
+            rm -rf "${dst:?}/$name"
+        done < "$dst/$PI_SHIPPED_LIST"
+    fi
+    printf '%s\n' "$new_list" > "$dst/$PI_SHIPPED_LIST"
+    echo "$stamp" > "$dst/$PI_SHIPPED_STAMP"
+}
+
 link_persisted_item() {
     local item="$1" kind="$2"
     local src="$USER_HOME/$item"
@@ -85,10 +155,17 @@ link_persisted_item() {
     if [ ! -e "$dst" ]; then
         if [ -e "$src" ] && [ ! -L "$src" ]; then
             # Seed persistent copy from the image-baked content.
+            if [ "$item" = ".pi" ]; then
+                stamp_shipped_pi "$src" > "$src/$PI_SHIPPED_STAMP"
+                list_shipped_pi "$src" > "$src/$PI_SHIPPED_LIST"
+            fi
             mv "$src" "$dst"
         elif [ "$kind" = "dir" ]; then
             mkdir -p "$dst"
         fi
+    elif [ "$item" = ".pi" ] && [ -d "$src" ] && [ ! -L "$src" ]; then
+        # New container on an existing workspace: the image copy may be newer.
+        refresh_shipped_pi "$src" "$dst"
     fi
 
     # Replace any real file/dir/stale symlink in the home dir with the symlink.

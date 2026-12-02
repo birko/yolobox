@@ -84,7 +84,7 @@ This section is the project's **canonical, living rulebook** — the rules every
 ### Naming
 
 ### Testing
-- Tests: bats-core 1.x, `tests/*.bats`, run with `bats tests/` (prerequisite and surfaces in [tests/README.md](tests/README.md)). No tests exist yet.
+- Tests: bats-core 1.x, `tests/*.bats`, run with `bats tests/` against a locally built image (prerequisite, image override and surfaces in [tests/README.md](tests/README.md)); CI runs them after its build.
 - Every new public capability gets tests; UI/UX and integration behaviour gets a Human test plan on its task.
 
 **Verification is an attribute of the feature/task being built — not a separate parallel tree.** Don't grow a stand-alone, module-indexed test-checklist tree that's disconnected from `docs/features/` and `tasks/`; that's a third axis that drifts. Instead:
@@ -152,7 +152,7 @@ Only *nowhere* survives, and it survives at **any** length. *Nowhere* means the 
 docker build -t yoloimage .            # build the image (what CI runs: .github/workflows/build.yml)
 docker compose up -d --build           # build + start a box via Compose (configure .env from .env.example)
 ./yolobox-redeploy.sh -n my-yolobox    # one-shot Docker launcher
-bats tests/                            # run the test suite (none yet)
+bats tests/                            # run the test suite against the local yoloimage (needs Docker)
 ```
 
 ```powershell
