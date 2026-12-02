@@ -1,6 +1,6 @@
 ---
 area: launchers
-generated-at: babdcb8304176616a2ad6c120c3fbdee0b60f6a5
+generated-at: 187c63b82f12b9c89158e7b2dd360a783213fff4
 generated-on: 2026-12-02
 sources:
   - docker-compose.yml
@@ -9,7 +9,7 @@ sources:
   - yolobox-wslc.ps1
   - .env.example
   - .env.wsl.example
-shaped-by: []
+shaped-by: [FEATURE-001]
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---

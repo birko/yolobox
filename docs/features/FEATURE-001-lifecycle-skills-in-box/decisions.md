@@ -41,3 +41,4 @@ Only `approved` and `changed` rows generate tasks at `/feature decompose`. No ro
 - 2026-12-02 — D4 (approved) decomposed → TASK-005
 - 2026-12-02 — D5 (approved) decomposed → TASK-004
 - 2026-12-02 — D6 (approved) needs no task: it records what is left out
+- 2026-12-02 — review: Gate A passed (all decisions built by TASK-004, TASK-005; D6 an exclusion; fidelity and spec landing confirmed, provenance derived), Gate B passed (both human test plans run on the owner's box), Gate C: FEATURE-001 signed off by František Bereň (owner) after review

@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: babdcb8304176616a2ad6c120c3fbdee0b60f6a5
+generated-at: 187c63b82f12b9c89158e7b2dd360a783213fff4
 generated-on: 2026-12-02
 sources:
   - Dockerfile
@@ -35,7 +35,7 @@ sources:
   - home/yolo/.pi/agent/skills/to-tickets/SKILL.md
   - home/yolo/.pi/agent/skills/wait-what/SKILL.md
   - home/yolo/.pi/agent/skills/wayfinder/SKILL.md
-shaped-by: []
+shaped-by: [FEATURE-001, FEATURE-003]
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---

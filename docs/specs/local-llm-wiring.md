@@ -1,13 +1,13 @@
 ---
 area: local-llm-wiring
-generated-at: 51c259387a66d114f75f0e3193120bc65e34df4d
+generated-at: 187c63b82f12b9c89158e7b2dd360a783213fff4
 generated-on: 2026-12-02
 sources:
   - entrypoint.sh
   - home/yolo/.pi/agent/extensions/anthropic-no-timeout/index.ts
   - home/yolo/.pi/agent/extensions/anthropic-no-timeout/package.json
   - home/yolo/.local/bin/deepseek_override
-shaped-by: []
+shaped-by: [FEATURE-001]
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---
