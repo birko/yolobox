@@ -1,11 +1,11 @@
 # Features — yolobox
 
-_Generated 2026-12-02 09:40 by `/feature status`. **Do not hand-edit** — re-run the verb. The human entry point to the stakeholder-facing feature tree; each row links to a feature folder._
+_Generated 2026-12-02 10:04 by `/feature status`. **Do not hand-edit** — re-run the verb. The human entry point to the stakeholder-facing feature tree; each row links to a feature folder._
 
 ## Features
 
 | Feature | Title | Phase | Decisions (a/c/d/r/p) | Tasks | Prototype |
 |---------|-------|-------|-----------------------|-------|-----------|
-| _None_ | | | | | |
-
-> ⚠ **Drift (4):** specs/box-image DV7 never generated, specs/box-startup DV7 never generated, specs/local-llm-wiring DV7 never generated, specs/launchers DV7 never generated — run `/roadmap --check`.
+| [FEATURE-001](FEATURE-001-lifecycle-skills-in-box/) | Lifecycle skills inside the box | idea | 0/0/0/0/6 | 0/0 | pending |
+| [FEATURE-002](FEATURE-002-watchable-browser/) | A browser you can watch and take over | idea | 0/0/0/0/6 | 0/0 | pending |
+| [FEATURE-003](FEATURE-003-smaller-image/) | A smaller box image | idea | 0/0/0/0/5 | 0/0 | pending |

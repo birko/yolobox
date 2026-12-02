@@ -1,0 +1,31 @@
+---
+id: FEATURE-002
+created: 2026-12-02
+---
+
+# A browser you can watch and take over — Decisions
+
+> The decision ledger for stakeholders. Every idea-branch is a row with exactly one **state**. Rows are never deleted — `removed` is a state, not a deletion — so the ledger stays auditable.
+
+## Decisions
+
+| ID | Decision | State | Rationale | Date | By | → Tasks |
+|----|----------|-------|-----------|------|----|---------|
+| D1 | The browser (Chromium) runs inside the box on a virtual screen, shown to the user through a web page (noVNC) | proposed | Keeps the sandbox intact: the agent never touches the user's own browser, files or logins | — | — | — |
+| D2 | Agents use two browser tools on one shared browser: Playwright for clicking through flows and filling forms, Chrome DevTools for errors, network traffic, page speed and slow-connection testing | proposed | Each tool covers what the other is weak at; sharing one browser means the user watches a single window whichever tool is acting | — | — | — |
+| D3 | The browser is an on/off option when the box is built, off by default | proposed | It adds a few hundred MB; boxes that don't need it stay small, and the original project is unaffected | — | — | — |
+| D4 | The browser starts and stops with a command, rather than running all the time | proposed | An idle box uses no memory for it | — | — | — |
+| D5 | The browser screen is reachable only through the user's SSH connection to the box, locally or on a remote server; the Windows launcher's connect option opens that path automatically, and the README shows the same for remote servers | proposed | Whoever reaches the screen controls the browser and its logins; the SSH key already protects the box, and nothing new is exposed on the network | — | — | — |
+| D6 | Fallback: let the agent drive a dedicated Chrome on the user's PC through a reverse SSH tunnel | proposed | Unblock condition: only if the in-box browser proves insufficient for a real task | — | — | — |
+
+_`Date` and `By` stay `—` until `/feature decide` stamps a verdict — they record **when/who decided**, not when the row was created (creation is in the History log)._
+
+**States:** `proposed` (fresh from grill, awaiting decision) · `approved` (build it) · `deferred` (not now — note unblock condition) · `changed` (approved but altered — record the delta) · `removed` (rejected / out of scope).
+
+Only `approved` and `changed` rows generate tasks at `/feature decompose`. No row is terminal: a `deferred`/`removed` decision overturned by later evidence (incl. production feedback) is **reopened** by adding a *new* `proposed` row that links the superseded one — the old row is never deleted.
+
+## History log
+
+> Append-only. Every state change gets a dated line with the reason — this is the "why it changed", not just the current value.
+
+- 2026-12-02 — feature created; decisions seeded as `proposed` from the grill-me interview.
