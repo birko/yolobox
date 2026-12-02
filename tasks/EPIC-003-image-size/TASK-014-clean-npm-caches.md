@@ -5,7 +5,7 @@ feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
 status: todo
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
-priority: P3
+priority: P1
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
 assignee: agent
 created: 2026-12-02
@@ -24,7 +24,7 @@ jira-key: null
 
 ## Context
 
-FEATURE-003 D2 (part). The global pi install and the extension installs leave npm's cache (`~/.npm`, `/root/.npm`) in their layers. Clean it in the same RUN step (`npm cache clean --force`). No behaviour change. Record the saving.
+FEATURE-003 D2 (part). The global pi install and the extension installs leave npm's cache (`~/.npm`, `/root/.npm`) in their layers. Clean it in the same RUN step (`npm cache clean --force`). No behaviour change. Record the saving. TASK-010 measured these caches at 218 MB (`/home/yolo/.npm` 121 MB, `/root/.npm` 97 MB), the largest saving in FEATURE-003 that changes nothing the box does; raised to P1 on 2026-12-02 for that reason.
 
 Upstream-neutral: offer back.
 
