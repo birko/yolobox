@@ -1,0 +1,47 @@
+---
+id: TASK-011
+parent: EPIC-003
+feature: FEATURE-003
+# status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
+status: todo
+# blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
+priority: P2
+# assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
+assignee: agent
+created: 2026-12-02
+# depends-on: task or story ids this task waits for — see the tasks skill's slicing.md § Where the edges live
+depends-on: [TASK-010]
+blocks: []
+# findings: ids this task remediates — from a review/audit/harvest/drill pass, or from ordinary
+# field use with no pass behind it at all. Prefixes: see /tasks intake
+findings: []
+pr: null
+github-issue: null
+jira-key: null
+---
+
+# Add a .dockerignore
+
+## Context
+
+FEATURE-003 D2 (part). There is no `.dockerignore`, so the whole repo including `.git`, `tasks/`, `docs/` and any local `.env*` and `helperrepos/` is sent as build context. Add one that excludes them while keeping everything the Dockerfile copies (`home/yolo/`, `entrypoint.sh`). Saves build time; image size should be unchanged — record both in `docs/image-size.md`.
+
+Upstream-neutral: offer back to krivulcik/yolobox (cherry-pick onto `upstream/master`).
+
+## Acceptance criteria
+
+- [ ] `.dockerignore` excludes `.git`, `.env`, `.env.*`, `helperrepos/`, `docs/`, `tasks/`, `tests/`, `.github/`
+- [ ] Image builds and contains the same files as before
+- [ ] Build-context size before/after recorded in `docs/image-size.md`
+
+## Out of scope
+
+- Other size changes
+
+## Human test plan
+
+N/A — fully covered by the CI build and the recorded context size
+
+## Implementation plan
+
+_Populated by `/tasks plan TASK-011` — leave empty until then._
