@@ -1,7 +1,7 @@
 ---
 id: EPIC-001
 # status — one of: planned, in-progress, done, cancelled
-status: in-progress
+status: done
 created: 2026-12-02
 owner: human
 affects: []

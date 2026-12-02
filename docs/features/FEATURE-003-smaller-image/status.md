@@ -1,6 +1,6 @@
 ---
 id: FEATURE-003
-generated: 2026-12-02 10:31
+generated: 2026-12-02 14:44
 ---
 
 # A smaller box image — Status
@@ -13,28 +13,28 @@ generated: 2026-12-02 10:31
 
 | State | Count |
 |-------|-------|
-| ✅ approved | 5 |
-| ✏️ changed | 0 |
+| ✅ approved | 4 |
+| ✏️ changed | 1 |
 | ⏸️ deferred | 0 |
 | ❌ removed | 0 |
 | 💭 proposed (undecided) | 0 |
 
 ## Build progress
 
-0 / 8 tasks done.
+2 / 7 tasks done.
 
-- TASK-010 Measure the image size baseline — todo
+- TASK-010 Measure the image size baseline — done
+- TASK-014 Clean npm caches in the layers that fill them — done
 - TASK-011 Add a .dockerignore — todo
-- TASK-012 Set ownership in the layer that creates the files — todo
+- TASK-012 Set ownership in the layer that creates the files — cancelled
 - TASK-013 Build pi-searxng in a separate build stage — todo
 - TASK-015 INSTALL_DOTNET build option — todo
 - TASK-016 Install system packages without recommends — todo
-- TASK-014 Clean npm caches in the layers that fill them — todo
 - TASK-017 INSTALL_EXTRAS build option — todo
 
 ## What can be tested now
 
-Nothing to test yet.
+Nothing to test yet. No manual test: TASK-010, TASK-014.
 
 ## Prototype
 
@@ -42,4 +42,4 @@ none yet
 
 ## Next step
 
-8 tasks to do.
+5 tasks to do.

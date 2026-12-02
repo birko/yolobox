@@ -1,6 +1,6 @@
 ---
 id: FEATURE-002
-generated: 2026-12-02 10:31
+generated: 2026-12-02 14:44
 ---
 
 # A browser you can watch and take over — Status
