@@ -132,6 +132,11 @@ if ($Build -or -not (Test-Wslc image inspect $Image)) {
             $v = Get-Setting $k
             if ($v) { $b += '--build-arg', "$k=$v" }
         }
+        # Host user's IDs baked into the image, as docker-compose.yml does (HOST_UID -> USER_UID).
+        foreach ($pair in @(@('HOST_UID', 'USER_UID'), @('HOST_GID', 'USER_GID'))) {
+            $v = Get-Setting $pair[0]
+            if ($v) { $b += '--build-arg', "$($pair[1])=$v" }
+        }
     } else {
         Write-Warning "This wslc has no --build-arg; Dockerfile ARG defaults will be used."
     }

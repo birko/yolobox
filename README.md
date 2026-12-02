@@ -135,7 +135,13 @@ Configure the container by creating a `.env` file or exporting environment varia
 | `CONTAINER_NAME` | `yolo-claudecode` | Container name and hostname |
 | `DOCKER_IMAGE` | `yoloimage` | Docker image to use |
 | `HOST_PORT` | `22222` | Host port for SSH access |
-| `WORKSPACE_PATH` | `$HOME/workspace/$CONTAINER_NAME` | Workspace mount path |
+| `APP_PORT` | `4300` | Host port mapped to container port 3000, for an app you run in the box; bound to `127.0.0.1` only (from another machine use `ssh -L`) |
+| `WORKSPACE_PATH` | `$HOME/workspace/$CONTAINER_NAME` (Windows: `%USERPROFILE%\workspace\$CONTAINER_NAME`) | Workspace mount path |
+| `PI_SUBAGENTS_REPO` / `PI_SUBAGENTS_REF`, `PI_SEARXNG_REPO` / `PI_SEARXNG_REF` | the Dockerfile's | Where the pi extensions are cloned from at build — a fork, a branch, tag or commit |
+
+> **On Windows, set `GITHUB_USERNAME` in `.env`.** Without it the image has no authorized SSH keys,
+> so every login is refused (`Permission denied (publickey)`). Until it is set you can still open a
+> shell with `docker exec -it -u yolo -w /workspace yolo-claudecode bash -l`.
 
 #### Docker Compose vs Redeploy Script
 
@@ -472,6 +478,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-02
 
+- **Docker Compose now matches the README and the WSL launcher.** Compose publishes the application port 3000 on `127.0.0.1:APP_PORT` (default `4300`; localhost only), passes the `PI_SUBAGENTS_*` / `PI_SEARXNG_*` build args from `.env`, and on Windows defaults the workspace to `%USERPROFILE%\workspace\<container>` — before, with no `HOME` in PowerShell, it was a folder inside Docker Desktop's VM that Windows could not see. **A Windows box started without `WORKSPACE_PATH` therefore gets a new, empty workspace folder**; to keep the old one, copy it out first (PowerShell: `docker run --rm -v /workspace/<container>:/old -v "$env:USERPROFILE\workspace\<container>:/new" alpine cp -a /old/. /new/`). `yolobox-wslc.ps1` now passes `HOST_UID` / `HOST_GID` as build args like Compose.
 - **Subagents keep a real model when the LLM server is down at start.** If the box starts while `LLM_ENDPOINT` is unreachable (or unset), the pi-subagents config now names the first model in the existing `models.json` instead of a non-existent `work/default`, so subagents keep working with the models discovered on an earlier start.
 - **pi uses the lifecycle versions of `grill-me`, `tdd` and `code-review`.** With `LIFECYCLE_SKILLS=true`, pi's own skills of those names are moved to `~/.pi/agent/skills-disabled/` and the lifecycle versions linked in their place, so Claude Code and pi run the same workflow and the start no longer warns about them. See [Project-lifecycle skills](#project-lifecycle-skills-optional) for going back.
 - **Optional project-lifecycle skills (`LIFECYCLE_SKILLS`).** When `LIFECYCLE_SKILLS=true`, the box clones (first start) or updates (later starts) the lifecycle skills repository into `/workspace/.home` and links its skills for Claude Code and pi; `LIFECYCLE_SKILLS_REPO` / `LIFECYCLE_SKILLS_REF` select a fork or a fixed version. A failed fetch never stops the box; `lifecycle-skills-update` retries. Off by default. See [Project-lifecycle skills](#project-lifecycle-skills-optional).

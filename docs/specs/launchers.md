@@ -1,6 +1,6 @@
 ---
 area: launchers
-generated-at: 187c63b82f12b9c89158e7b2dd360a783213fff4
+generated-at: 3adf30e5ad7b5bcb881d1f3ec783908dee602001
 generated-on: 2026-12-02
 sources:
   - docker-compose.yml
@@ -27,13 +27,25 @@ environment, a published SSH port and a mounted workspace.
 
 ### Requirement: Docker Compose launch
 
-The system SHALL, through `docker-compose.yml`, build the image from the repository's Dockerfile with `USERNAME` (from `YOLO_USERNAME`, default `yolo`), `USER_UID` / `USER_GID` (from `HOST_UID` / `HOST_GID`, default 1000), `GITHUB_USERNAME` and `INSTALL_PI` (default `true`); name the image `DOCKER_IMAGE` (default `yoloimage`) and the container and hostname `CONTAINER_NAME` (default `yolo-claudecode`); pass `HOST_UID`, `HOST_GID`, `LLM_ENDPOINT`, `LLM_API_KEY`, `LLM_API`, the four `CLAUDE_*` settings, `SEARXNG_URL` and the three `LIFECYCLE_SKILLS*` settings into the container; publish container port 22 on `HOST_PORT` (default 22222); mount `WORKSPACE_PATH` (default `$HOME/workspace/<container name>`) at `/workspace`; and restart the container unless it was stopped.
+The system SHALL, through `docker-compose.yml`, build the image from the repository's Dockerfile with `USERNAME` (from `YOLO_USERNAME`, default `yolo`), `USER_UID` / `USER_GID` (from `HOST_UID` / `HOST_GID`, default 1000), `GITHUB_USERNAME`, `INSTALL_PI` (default `true`) and, only when set, `PI_SUBAGENTS_REPO` / `PI_SUBAGENTS_REF` / `PI_SEARXNG_REPO` / `PI_SEARXNG_REF`; name the image `DOCKER_IMAGE` (default `yoloimage`) and the container and hostname `CONTAINER_NAME` (default `yolo-claudecode`); pass `HOST_UID`, `HOST_GID`, `LLM_ENDPOINT`, `LLM_API_KEY`, `LLM_API`, the four `CLAUDE_*` settings, `SEARXNG_URL` and the three `LIFECYCLE_SKILLS*` settings into the container; publish container port 22 on `HOST_PORT` (default 22222) and port 3000 on `127.0.0.1`:`APP_PORT` (default 4300, localhost only); mount `WORKSPACE_PATH` (default `$HOME/workspace/<container name>`, with `USERPROFILE` in place of an unset `HOME`, as in PowerShell) at `/workspace`; and restart the container unless it was stopped.
 
 #### Scenario: Defaults
 
 - **Given** an `.env` that only sets `GITHUB_USERNAME`
 - **When** the user runs `docker compose up -d`
 - **Then** container `yolo-claudecode` runs from image `yoloimage`, SSH is on host port 22222 and `$HOME/workspace/yolo-claudecode` is mounted at `/workspace`
+
+#### Scenario: Windows without WORKSPACE_PATH
+
+- **Given** PowerShell, where `HOME` is not set, and no `WORKSPACE_PATH`
+- **When** the user runs `docker compose up -d`
+- **Then** `%USERPROFILE%\workspace\yolo-claudecode` is mounted at `/workspace`, not a path inside Docker Desktop's VM
+
+#### Scenario: Extension fork from .env
+
+- **Given** `PI_SUBAGENTS_REF=<tag>` in `.env`
+- **When** the image is built through Compose
+- **Then** the build checks out pi-subagents at that tag; with it unset, the Dockerfile's default applies
 
 #### Scenario: Second box side by side
 
@@ -59,7 +71,7 @@ The system SHALL, through `yolobox-redeploy.sh -n <name> [-i <image>] [-p <port>
 
 ### Requirement: WSL containers launch on Windows
 
-The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI` and any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 30 seconds for SSH; forget the old host key for that port; and print how to connect. It SHALL stop with an error when `wslc` is not installed.
+The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI`, any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values, and `USER_UID` / `USER_GID` from any set `HOST_UID` / `HOST_GID` when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 30 seconds for SSH; forget the old host key for that port; and print how to connect. It SHALL stop with an error when `wslc` is not installed.
 
 #### Scenario: First run
 
