@@ -1,6 +1,6 @@
 ---
 id: FEATURE-003
-generated: 2026-12-02 10:27
+generated: 2026-12-02 10:31
 ---
 
 # A smaller box image — Status
@@ -21,9 +21,16 @@ generated: 2026-12-02 10:27
 
 ## Build progress
 
-0 / 0 tasks done.
+0 / 8 tasks done.
 
-_None_
+- TASK-010 Measure the image size baseline — todo
+- TASK-011 Add a .dockerignore — todo
+- TASK-012 Set ownership in the layer that creates the files — todo
+- TASK-013 Build pi-searxng in a separate build stage — todo
+- TASK-015 INSTALL_DOTNET build option — todo
+- TASK-016 Install system packages without recommends — todo
+- TASK-014 Clean npm caches in the layers that fill them — todo
+- TASK-017 INSTALL_EXTRAS build option — todo
 
 ## What can be tested now
 
@@ -35,4 +42,4 @@ none yet
 
 ## Next step
 
-Break the approved decisions into tasks with /feature decompose.
+8 tasks to do.

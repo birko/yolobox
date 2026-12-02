@@ -1,6 +1,6 @@
 ---
 id: FEATURE-001
-generated: 2026-12-02 10:27
+generated: 2026-12-02 10:31
 ---
 
 # Lifecycle skills inside the box — Status
@@ -21,9 +21,10 @@ generated: 2026-12-02 10:27
 
 ## Build progress
 
-0 / 0 tasks done.
+0 / 2 tasks done.
 
-_None_
+- TASK-004 Install lifecycle skills at container start — todo
+- TASK-005 pi uses lifecycle versions of clashing skills — todo
 
 ## What can be tested now
 
@@ -35,4 +36,4 @@ none yet
 
 ## Next step
 
-Break the approved decisions into tasks with /feature decompose.
+2 tasks to do.

@@ -1,6 +1,6 @@
 ---
 id: FEATURE-002
-generated: 2026-12-02 10:27
+generated: 2026-12-02 10:31
 ---
 
 # A browser you can watch and take over — Status
@@ -21,9 +21,12 @@ generated: 2026-12-02 10:27
 
 ## Build progress
 
-0 / 0 tasks done.
+0 / 4 tasks done.
 
-_None_
+- TASK-006 Optional browser stack in the image — todo
+- TASK-007 browser-start and browser-stop commands — todo
+- TASK-008 Wire Playwright MCP and chrome-devtools-mcp to the shared browser — todo
+- TASK-009 SSH tunnel to the browser view from launchers and README — todo
 
 ## What can be tested now
 
@@ -35,4 +38,4 @@ none yet
 
 ## Next step
 
-Break the approved decisions into tasks with /feature decompose.
+4 tasks to do.
