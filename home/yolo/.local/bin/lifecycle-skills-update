@@ -60,6 +60,20 @@ git -C "$DIR" checkout --quiet --detach "$target" \
 [ -f "$DIR/install.sh" ] || fail "$REPO has no install.sh"
 bash "$DIR/install.sh" >/dev/null || fail "install.sh failed"
 if command -v pi >/dev/null 2>&1 && [ -f "$DIR/pi-install.sh" ]; then
+    # pi-install.sh skips a name that already exists as a real directory, which is how the
+    # image ships some of its own skills; set those aside so the lifecycle version is linked.
+    pi_skills="$HOME/.pi/agent/skills"
+    disabled="$HOME/.pi/agent/skills-disabled"
+    for src in "$DIR"/skills/*/ "$DIR"/skills-pi/*/; do
+        [ -d "$src" ] || continue
+        name="$(basename "$src")"
+        if [ -d "$pi_skills/$name" ] && [ ! -L "$pi_skills/$name" ]; then
+            mkdir -p "$disabled"
+            rm -rf "${disabled:?}/$name"
+            mv "$pi_skills/$name" "$disabled/$name"
+            echo "lifecycle-skills-update: pi's own $name skill set aside in ~/.pi/agent/skills-disabled; the lifecycle version replaces it"
+        fi
+    done
     bash "$DIR/pi-install.sh" >/dev/null || fail "pi-install.sh failed"
 fi
 

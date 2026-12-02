@@ -19,6 +19,11 @@ box() {
     docker run --rm -v "$VOLUME:/workspace" "$@"
 }
 
+# Writes stdin to a file on the volume.
+put_file() {
+    docker run --rm -i -v "$VOLUME:/workspace" --entrypoint bash "$IMAGE" -c "cat > '$1'"
+}
+
 in_workspace() {
     # Runs as root on files owned by the box user, so git's ownership check is relaxed here.
     docker run --rm -v "$VOLUME:/workspace" --entrypoint bash "$IMAGE" \
@@ -39,14 +44,14 @@ teardown_file() {
     [ "$status" -eq 0 ]
     [[ "$output" != *"lifecycle"* ]]
     in_workspace "test ! -e $CLONE"
+    in_workspace "test -d /workspace/.home/.pi/agent/skills/tdd && test ! -L /workspace/.home/.pi/agent/skills/tdd"
 }
 
 @test "a fake skills repository is prepared" {
+    in_workspace "mkdir -p $FAKE/skills/demo-one $FAKE/skills/tdd && echo one > $FAKE/skills/demo-one/SKILL.md && echo lifecycle-tdd > $FAKE/skills/tdd/SKILL.md"
+    put_file $FAKE/install.sh < "$BATS_TEST_DIRNAME/fixtures/fake-skills-install.sh"
+    put_file $FAKE/pi-install.sh < "$BATS_TEST_DIRNAME/fixtures/fake-skills-install.sh"
     in_workspace "set -e
-        mkdir -p $FAKE/skills/demo-one
-        echo one > $FAKE/skills/demo-one/SKILL.md
-        printf '%s\n' '#!/bin/bash' 'set -e' 'r=\$(cd \"\$(dirname \"\$0\")\" && pwd -P)' 'mkdir -p ~/.claude/skills' 'for d in \"\$r\"/skills/*/; do ln -sfn \"\${d%/}\" ~/.claude/skills/\$(basename \"\$d\"); done' > $FAKE/install.sh
-        sed 's#~/.claude/skills#~/.pi/agent/skills#g' $FAKE/install.sh > $FAKE/pi-install.sh
         git -C $FAKE init -q -b main
         git -C $FAKE add -A
         git -C $FAKE -c user.name=t -c user.email=t@t commit -q -m one
@@ -68,13 +73,23 @@ teardown_file() {
         bash -c "echo LIFECYCLE_SKILLS_REPO=$FAKE > /etc/yolobox/lifecycle-skills.env && runuser -u yolo -- lifecycle-skills-update"
     [ "$status" -eq 0 ]
     [[ "$output" == *"lifecycle-skills-update: cloned $FAKE"* ]]
+    [[ "$output" == *"pi's own tdd skill set aside"* ]]
     in_workspace "test -L /workspace/.home/.claude/skills/demo-one"
+}
+
+@test "pi uses the lifecycle version of a skill it ships itself, and its own is kept aside" {
+    in_workspace "[ \"\$(readlink /workspace/.home/.pi/agent/skills/tdd)\" = $CLONE/skills/tdd ]"
+    in_workspace "grep -qx lifecycle-tdd /workspace/.home/.pi/agent/skills/tdd/SKILL.md"
+    in_workspace "test -f /workspace/.home/.pi/agent/skills-disabled/tdd/SKILL.md && ! grep -qx lifecycle-tdd /workspace/.home/.pi/agent/skills-disabled/tdd/SKILL.md"
+    in_workspace "test -L /workspace/.home/.claude/skills/tdd"
 }
 
 @test "a start with the option on links the skills for Claude Code and pi, as the user" {
     run box -e LIFECYCLE_SKILLS=true -e LIFECYCLE_SKILLS_REPO=$FAKE "$IMAGE" true
     [ "$status" -eq 0 ]
     [[ "$output" == *"lifecycle-skills-update: updated $FAKE"* ]]
+    [[ "$output" != *"set aside"* ]]
+    [[ "$output" != *"already exists"* ]]
     in_workspace "[ \"\$(readlink /workspace/.home/.claude/skills/demo-one)\" = $CLONE/skills/demo-one ]"
     in_workspace "test -L /workspace/.home/.pi/agent/skills/demo-one"
     in_workspace "[ \"\$(stat -c %u /workspace/.home/.claude/skills/demo-one)\" = 1000 ]"
