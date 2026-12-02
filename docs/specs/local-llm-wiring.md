@@ -58,7 +58,7 @@ The system SHALL, when discovery is not attempted or fails, print a warning on f
 
 ### Requirement: Configure pi subagents
 
-The system SHALL, when the pi-subagents extension is present, write its `config.json` with a concurrency of 4, a model override of `work/<first model discovered in this start>` (or `work/default` when this start discovered none), the extra extension `anthropic-no-timeout` only when `LLM_API` is `anthropic-no-timeout`, and — when the pi-searxng extension is built — the `internet_search` and `web_fetch` tools mapped to it.
+The system SHALL, when the pi-subagents extension is present, write its `config.json` with a concurrency of 4, a model override of `work/<first model discovered in this start>` (when this start discovered none, the first model of provider `work` in the `models.json` in place, and `work/default` when that has none), the extra extension `anthropic-no-timeout` only when `LLM_API` is `anthropic-no-timeout`, and — when the pi-searxng extension is built — the `internet_search` and `web_fetch` tools mapped to it.
 
 #### Scenario: Discovery succeeded with pi-searxng built
 
@@ -70,7 +70,7 @@ The system SHALL, when the pi-subagents extension is present, write its `config.
 
 - **Given** `LLM_ENDPOINT` unset, or discovery failed, while `models.json` still lists real models from an earlier start
 - **When** the container starts
-- **Then** the subagent config overrides the model to `work/default`
+- **Then** the subagent config overrides the model to the first of those models
 
 ### Requirement: Configure web search
 
