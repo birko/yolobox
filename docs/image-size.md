@@ -67,5 +67,10 @@ product and stay.
 
 Each size task appends one row: the change, the default-build size before and after, and the saving.
 
+The two totals measure different things: `docker image inspect` reports the image store's size, the
+per-layer figures come from `docker history`. Compare like with like; the layer sum is the
+conservative figure.
+
 | Date | Task | Change | Before | After | Saving |
 |---|---|---|---|---|---|
+| 2026-12-02 | TASK-014 | `npm cache clean --force` in the three npm steps | 3.15 GB (layers: pi 277 MB, anthropic-no-timeout 15 MB, pi-searxng 355 MB) | 2.84 GB (layers: 180 / 11.2 / 229 MB) | 227 MB by layer sum; 309 MB by `docker image inspect` |

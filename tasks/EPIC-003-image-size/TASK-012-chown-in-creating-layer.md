@@ -3,7 +3,7 @@ id: TASK-012
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: cancelled
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -45,3 +45,5 @@ Upstream-neutral: offer back.
 ## Implementation plan
 
 _Populated by `/tasks plan TASK-012` — leave empty until then._
+
+> Cancelled 2026-12-02 — TASK-010 measured the duplication at ~0.3 MB (files are already created by the right user), so there is nothing worth saving; see docs/image-size.md.

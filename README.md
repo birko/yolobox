@@ -432,6 +432,10 @@ token). Leave `CLAUDE_LOCAL_LLM` unset/`false` to keep Claude Code on the hosted
 
 ## Changelog
 
+### 2026-12-02
+
+- **Smaller image: npm caches are no longer kept.** The global pi install and the two extension installs now clean npm's cache in the same build step, so `/root/.npm` and `~/.npm` no longer ship in the image. The default image shrinks by about 227 MB (summed layer sizes); nothing the box does changes.
+
 ### 2026-10-29
 
 - **Added WSL containers support for Windows (`yolobox-wslc.ps1`).** Runs YoloBox on the built-in `wslc` runtime without Docker Desktop, using the same `Dockerfile`, build args and env vars, configured via `.env.wsl` (template: `.env.wsl.example`). Defaults to SSH `33333` and app port `4444` so it can run alongside a Docker box, rewrites `host.docker.internal` to `host.wslc.internal`, and on first run creates `.wslconfig` with mirrored networking so SSH works from WSL distros. See [Using WSL Containers on Windows](#using-wsl-containers-on-windows-wslc).
