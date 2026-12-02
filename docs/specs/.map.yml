@@ -47,9 +47,10 @@ areas:
       - home/yolo/.tmux.conf
       - home/yolo/.pi/agent/skills/**
   - name: box-startup
-    title: Container start - user remap and home persistence
+    title: Container start - user remap, home persistence and optional skills
     sources:
       - entrypoint.sh
+      - home/yolo/.local/bin/lifecycle-skills-update
   - name: local-llm-wiring
     title: Wiring pi and Claude Code to local LLM and web-search endpoints
     sources:

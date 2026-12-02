@@ -1,22 +1,24 @@
 ---
 area: box-startup
-generated-at: 51c259387a66d114f75f0e3193120bc65e34df4d
+generated-at: babdcb8304176616a2ad6c120c3fbdee0b60f6a5
 generated-on: 2026-12-02
 sources:
   - entrypoint.sh
+  - home/yolo/.local/bin/lifecycle-skills-update
 shaped-by: []
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---
 
-# Container start - user remap and home persistence
+# Container start - user remap, home persistence and optional skills
 
 ## Purpose
 
 What every container does before its SSH server starts: make the container user match the owner
 of the host's workspace so files stay readable on both sides, and keep selected parts of the
 user's home (agent logins and settings, shell history, tmux state) in the workspace volume so they
-survive the container being recreated. The agent-configuration part of the same start-up is
+survive the container being recreated; on request, also fetch the project-lifecycle skills for the
+agents. The agent-configuration part of the same start-up is
 specified in `local-llm-wiring`.
 
 ## Requirements
@@ -108,6 +110,46 @@ The system SHALL treat every direct child of `~/.pi/agent/extensions/` and `~/.p
 - **Given** a shipped skill name whose path in the workspace is a symlink
 - **When** a newer image refreshes the workspace
 - **Then** the symlink is left in place
+
+### Requirement: Fetch the project-lifecycle skills on request
+
+The system SHALL, when `LIFECYCLE_SKILLS` is `true`, write `LIFECYCLE_SKILLS_REPO` and `LIFECYCLE_SKILLS_REF` to `/etc/yolobox/lifecycle-skills.env` and run `lifecycle-skills-update` as the container user, which clones the repository (default `https://github.com/birko/project-lifecycle-skills`) into `/workspace/.home/project-lifecycle-skills` or, when a clone exists, points it at the configured repository and fetches; checks out the ref detached (a branch, tag or commit; empty = the repository's default branch); runs its `install.sh`, and its `pi-install.sh` when pi is installed; and prints one summary line. When the command fails, the start SHALL continue, printing a warning and that `lifecycle-skills-update` retries; the command reads its settings from that file, and from its environment only when the file is absent, so an edited file wins over the values a `docker exec` shell inherited; it never prompts for credentials. When `LIFECYCLE_SKILLS` is not `true`, nothing is fetched.
+
+#### Scenario: Off by default
+
+- **Given** no `LIFECYCLE_SKILLS` setting
+- **When** the container starts
+- **Then** nothing is cloned and the log has no lifecycle line
+
+#### Scenario: First start with the option on
+
+- **Given** `LIFECYCLE_SKILLS=true` and a reachable repository
+- **When** the container starts
+- **Then** the repository is cloned into `/workspace/.home/project-lifecycle-skills` and its skills are linked into `~/.claude/skills` and `~/.pi/agent/skills`, owned by the user
+
+#### Scenario: Later start
+
+- **Given** an existing clone and a repository that gained a skill
+- **When** the container starts
+- **Then** the clone is updated, not cloned again, and the new skill is linked
+
+#### Scenario: Pinned ref
+
+- **Given** `LIFECYCLE_SKILLS_REF` naming a commit
+- **When** the container starts
+- **Then** the clone is checked out at that commit
+
+#### Scenario: Fetch fails, then retried
+
+- **Given** `LIFECYCLE_SKILLS=true` and a repository that cannot be reached
+- **When** the container starts
+- **Then** the box still starts, the log warns that the skills were not updated and names `lifecycle-skills-update`, and running that command after the setting is fixed installs the skills
+
+#### Scenario: A name pi already ships
+
+- **Given** pi already has a real skill directory with the same name as a lifecycle skill
+- **When** the skills are installed
+- **Then** pi's installer skips that name with a warning and pi keeps its own version
 
 ### Requirement: Hand over to the main process
 

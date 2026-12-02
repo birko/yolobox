@@ -29,3 +29,4 @@ Tests run Docker containers from an image built from this repo, `yoloimage` by d
 | File | Covers |
 |---|---|
 | `pi-refresh.bats` | a rebuilt image's `~/.pi` extensions and shipped skills reach an existing workspace without touching user state |
+| `lifecycle-skills.bats` | `LIFECYCLE_SKILLS`: off by default, clone then update, ref pinning, a failed fetch that does not stop the box, and the `lifecycle-skills-update` retry (against a fake skills repo, no network) |

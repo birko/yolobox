@@ -369,4 +369,20 @@ EOF
     fi
 fi
 
+# --- Project-lifecycle skills (optional, gated by LIFECYCLE_SKILLS) ---
+# The settings file lets a manual `lifecycle-skills-update` in an SSH session, which does not
+# inherit this environment, use the same repository and ref.
+if [ "${LIFECYCLE_SKILLS:-false}" = "true" ]; then
+    mkdir -p /etc/yolobox
+    {
+        printf 'LIFECYCLE_SKILLS_REPO=%q\n' "${LIFECYCLE_SKILLS_REPO:-}"
+        printf 'LIFECYCLE_SKILLS_REF=%q\n' "${LIFECYCLE_SKILLS_REF:-}"
+    } > /etc/yolobox/lifecycle-skills.env
+    chmod 644 /etc/yolobox/lifecycle-skills.env
+    if ! su - "${USERNAME}" -c /usr/local/bin/lifecycle-skills-update; then
+        echo "entrypoint: warning - lifecycle skills not updated (see the message above)" >&2
+        echo "entrypoint: run 'lifecycle-skills-update' in the box to retry" >&2
+    fi
+fi
+
 exec "$@"

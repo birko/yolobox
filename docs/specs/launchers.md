@@ -1,6 +1,6 @@
 ---
 area: launchers
-generated-at: 51c259387a66d114f75f0e3193120bc65e34df4d
+generated-at: babdcb8304176616a2ad6c120c3fbdee0b60f6a5
 generated-on: 2026-12-02
 sources:
   - docker-compose.yml
@@ -27,7 +27,7 @@ environment, a published SSH port and a mounted workspace.
 
 ### Requirement: Docker Compose launch
 
-The system SHALL, through `docker-compose.yml`, build the image from the repository's Dockerfile with `USERNAME` (from `YOLO_USERNAME`, default `yolo`), `USER_UID` / `USER_GID` (from `HOST_UID` / `HOST_GID`, default 1000), `GITHUB_USERNAME` and `INSTALL_PI` (default `true`); name the image `DOCKER_IMAGE` (default `yoloimage`) and the container and hostname `CONTAINER_NAME` (default `yolo-claudecode`); pass `HOST_UID`, `HOST_GID`, `LLM_ENDPOINT`, `LLM_API_KEY`, `LLM_API`, the four `CLAUDE_*` settings and `SEARXNG_URL` into the container; publish container port 22 on `HOST_PORT` (default 22222); mount `WORKSPACE_PATH` (default `$HOME/workspace/<container name>`) at `/workspace`; and restart the container unless it was stopped.
+The system SHALL, through `docker-compose.yml`, build the image from the repository's Dockerfile with `USERNAME` (from `YOLO_USERNAME`, default `yolo`), `USER_UID` / `USER_GID` (from `HOST_UID` / `HOST_GID`, default 1000), `GITHUB_USERNAME` and `INSTALL_PI` (default `true`); name the image `DOCKER_IMAGE` (default `yoloimage`) and the container and hostname `CONTAINER_NAME` (default `yolo-claudecode`); pass `HOST_UID`, `HOST_GID`, `LLM_ENDPOINT`, `LLM_API_KEY`, `LLM_API`, the four `CLAUDE_*` settings, `SEARXNG_URL` and the three `LIFECYCLE_SKILLS*` settings into the container; publish container port 22 on `HOST_PORT` (default 22222); mount `WORKSPACE_PATH` (default `$HOME/workspace/<container name>`) at `/workspace`; and restart the container unless it was stopped.
 
 #### Scenario: Defaults
 
