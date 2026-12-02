@@ -281,6 +281,10 @@ EOF
     SUBAGENT_EXT_DIR="$AGENT_DIR/extensions/pi-subagents"
     if [ -f "$SUBAGENT_EXT_DIR/index.ts" ]; then
         SUBAGENT_MODEL_ID="$(echo "${MODELS_RESPONSE:-}" | jq -r '.data[0].id // empty' 2>/dev/null || echo "")"
+        # No discovery this start: models.json may still list real models from an earlier one.
+        if [ -z "$SUBAGENT_MODEL_ID" ]; then
+            SUBAGENT_MODEL_ID="$(jq -r '.providers.work.models[0].id // empty' "$MODELS_JSON" 2>/dev/null || echo "")"
+        fi
         [ -z "$SUBAGENT_MODEL_ID" ] && SUBAGENT_MODEL_ID="default"
         if [ "${LLM_API:-openai-completions}" = "anthropic-no-timeout" ]; then
             SUBAGENT_EXTRA='["anthropic-no-timeout"]'
