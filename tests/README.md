@@ -1,15 +1,16 @@
 # Tests
 
-Runner: **[bats-core](https://github.com/bats-core/bats-core) 1.x**. The repo has no package
-manager for its shell and Docker code, so the runner is a one-time prerequisite rather than a
-pinned dependency:
+Runner: **[bats-core](https://github.com/bats-core/bats-core) 1.13** (the version the suite is tested with; it uses
+`BATS_ROOT_PID`). The repo has no package manager for its shell and Docker code, so the runner is
+fetched rather than pinned in a manifest. With Node.js present, nothing needs installing — this is
+what CI does:
 
 ```bash
-# Ubuntu / WSL
-sudo apt-get install -y bats
-# macOS
-brew install bats-core
+npx --yes bats@1.13.0 tests/
 ```
+
+Or install it: `brew install bats-core` (macOS), or bats-core from its releases on Linux (Ubuntu's
+`bats` package is older; check it provides `BATS_ROOT_PID`).
 
 Run the suite from the repo root:
 
@@ -22,4 +23,9 @@ build args honoured), the container start (`entrypoint.sh`: UID/GID remap, `/wor
 persistence, generated config) and the launchers (`yolobox-redeploy.sh`, `yolobox-wslc.ps1`).
 Container-level tests need Docker on the machine running them.
 
-No tests exist yet; `/populate-tests populate` authors them.
+Tests run Docker containers from an image built from this repo, `yoloimage` by default; set
+`YOLOBOX_IMAGE=<tag>` to test another. On Windows they run from Git Bash with `npx bats tests/`.
+
+| File | Covers |
+|---|---|
+| `pi-refresh.bats` | a rebuilt image's `~/.pi` extensions and shipped skills reach an existing workspace without touching user state |

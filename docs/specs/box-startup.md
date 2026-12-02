@@ -61,7 +61,7 @@ The system SHALL, on every start, give every file in the user's home that is not
 
 ### Requirement: Persist selected home items in the workspace
 
-The system SHALL keep `.tmux.conf`, `.claude.json`, `.bash_history`, `.tmux`, `.pi`, `.claude` and `.local/share/tmux/resurrect` under `/workspace/.home` and replace each one in the user's home with a symlink to it: on the first start an item that exists in the image is moved there (seeding it), a missing directory is created empty, and a missing file is left as a dangling link; on later starts the copy already in `/workspace/.home` is used and the image's version of that item is deleted.
+The system SHALL keep `.tmux.conf`, `.claude.json`, `.bash_history`, `.tmux`, `.pi`, `.claude` and `.local/share/tmux/resurrect` under `/workspace/.home` and replace each one in the user's home with a symlink to it: on the first start an item that exists in the image is moved there (seeding it), a missing directory is created empty, and a missing file is left as a dangling link; on later starts the copy already in `/workspace/.home` is used and the image's version of that item is deleted, after the image-owned part of `.pi` is refreshed as the next requirement says.
 
 #### Scenario: First start on an empty workspace
 
@@ -73,13 +73,41 @@ The system SHALL keep `.tmux.conf`, `.claude.json`, `.bash_history`, `.tmux`, `.
 
 - **Given** a workspace whose `/workspace/.home/.pi` came from an earlier container
 - **When** a container from a newly built image starts on it
-- **Then** `~/.pi` links to the earlier copy, and the newer image's `~/.pi` content (extensions, skills) is discarded
+- **Then** `~/.pi` links to the earlier copy, updated with the newer image's extensions and shipped skills
 
 #### Scenario: Agent login survives a recreate
 
 - **Given** the user logged in to Claude Code in an earlier container
 - **When** the container is recreated on the same workspace
 - **Then** `~/.claude` and `~/.claude.json` still hold that login
+
+### Requirement: Refresh image-owned ~/.pi content from a new image
+
+The system SHALL treat every direct child of `~/.pi/agent/extensions/` and `~/.pi/agent/skills/` in the image as image-owned, record them in `~/.pi/.yolobox-shipped` with a metadata stamp when the workspace is first seeded, and, when a new container finds an existing `/workspace/.home/.pi` and a stamp that differs from its image's, replace each image-owned item in the workspace with the image's copy (keeping an extension's existing `config.json`), remove items the previous list named that the image no longer ships, leave any item that is a symlink and anything not on the lists untouched, and write the new list and stamp.
+
+#### Scenario: Newer image changes a shipped skill and drops another
+
+- **Given** a workspace seeded by an earlier image, and a newer image whose `tdd` skill changed and which no longer ships `wait-what`
+- **When** a container from the newer image starts on it
+- **Then** `~/.pi/agent/skills/tdd` holds the newer version, `wait-what` is gone, and the log says the image-owned content was refreshed
+
+#### Scenario: User state is kept
+
+- **Given** a workspace with a user-written `models.json`, a user skill `my-own` and a generated `pi-searxng/config.json`
+- **When** a container from a newer image starts on it
+- **Then** all three are unchanged
+
+#### Scenario: Same image recreated
+
+- **Given** a workspace last refreshed from this same image
+- **When** the container is recreated
+- **Then** nothing is copied and no refresh is logged
+
+#### Scenario: Lifecycle skill linked over a shipped name
+
+- **Given** a shipped skill name whose path in the workspace is a symlink
+- **When** a newer image refreshes the workspace
+- **Then** the symlink is left in place
 
 ### Requirement: Hand over to the main process
 

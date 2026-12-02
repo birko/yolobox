@@ -3,7 +3,7 @@ id: TASK-001
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P1
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -47,11 +47,11 @@ entrypoint generates). FEATURE-001 (lifecycle skills in the box) adds more links
 
 ## Acceptance criteria
 
-- [ ] After rebuilding the image with a different `PI_SUBAGENTS_REF` (or a changed shipped skill), a container started on an existing workspace runs the new extension / skill
-- [ ] User and runtime state under `~/.pi` (models.json, sessions, auth, generated config.json files) survives the same rebuild unchanged
-- [ ] Skills or extensions the user added themselves under the persisted `~/.pi` are not deleted
-- [ ] First start on an empty workspace behaves as today
-- [ ] `docs/specs/box-startup.md` regenerated and its diff reviewed
+- [x] After rebuilding the image with a different `PI_SUBAGENTS_REF` (or a changed shipped skill), a container started on an existing workspace runs the new extension / skill
+- [x] User and runtime state under `~/.pi` (models.json, sessions, auth, generated config.json files) survives the same rebuild unchanged
+- [x] Skills or extensions the user added themselves under the persisted `~/.pi` are not deleted
+- [x] First start on an empty workspace behaves as today
+- [x] `docs/specs/box-startup.md` regenerated and its diff reviewed
 
 ## Out of scope
 
@@ -60,9 +60,31 @@ entrypoint generates). FEATURE-001 (lifecycle skills in the box) adds more links
 
 ## Human test plan
 
-- [ ] Build the image, start a box on a fresh workspace, note `cat ~/.pi/agent/extensions/pi-subagents/package.json | jq .version`; rebuild with a different `PI_SUBAGENTS_REF`, recreate the container on the same workspace → the version reflects the new ref, and `~/.pi/agent/models.json` is unchanged
-- [ ] Create `~/.pi/agent/skills/my-own/SKILL.md` in the box, rebuild and recreate → it is still there
+- [x] Build the image, start a box on a fresh workspace, note `cat ~/.pi/agent/extensions/pi-subagents/package.json | jq .version`; rebuild with a different `PI_SUBAGENTS_REF`, recreate the container on the same workspace → the version reflects the new ref, and `~/.pi/agent/models.json` is unchanged
+  - **Passed 2026-12-02** (run by the owner on their Docker Compose box, via `docker exec`): pi-subagents has no `package.json` and only one commit, so a changed shipped skill stood in for a new ref — a line added to `home/yolo/.pi/agent/skills/tdd/SKILL.md`, `docker compose up -d --build --force-recreate` → the log showed `refreshing image-owned ~/.pi content`, the line appeared in the box, `models.json` md5 unchanged (`427c8dc6…`).
+- [x] Create `~/.pi/agent/skills/my-own/SKILL.md` in the box, rebuild and recreate → it is still there
+  - **Passed 2026-12-02** (same run): `my-own/SKILL.md` still printed `test` after the rebuild.
+
+## Outcome
+
+`entrypoint.sh`: when a new container finds an existing `/workspace/.home/.pi`, `refresh_shipped_pi` copies the image's `~/.pi/agent/extensions/*` and `~/.pi/agent/skills/*` into it (an extension keeps its `config.json`, symlinks are left alone), removes items the previous `.yolobox-shipped` list named that the image no longer ships, and skips everything when the metadata stamp matches (same image recreated). First start writes the list and stamp.
+Regression test `tests/pi-refresh.bats` (5 tests, real containers on a shared volume): green with the fix, tests 1 and 3 fail on the pre-fix image. CI now runs `npx bats@1.13.0 tests/` after its build. Human test plan passed on the owner's box.
+Spec `docs/specs/box-startup.md` updated (scenario *Recreated container* changed, requirement *Refresh image-owned ~/.pi content* added); README changelog, AGENTS.md Testing line and tests/README updated.
+Not changed: `.tmux` has the same freeze (TPM plugins from the first image); left as is, it ships no updates today.
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-001` — leave empty until then._
+_Drafted 2026-12-02 at pick; two choices settled by the owner the same day: an edited shipped skill is replaced by the image's version, and items an older image shipped but a newer one no longer does are removed, tracked by a shipped list._
+
+**Image-owned content** = every direct child of `~/.pi/agent/extensions/` and `~/.pi/agent/skills/` in the image. Everything else under `~/.pi` (models.json, sessions, auth, the user's own skills, symlinks other installers made) is user/runtime state and is never touched.
+
+1. `entrypoint.sh`, `link_persisted_item`: for `.pi` only, when `/workspace/.home/.pi` already exists and the home path is still the image's real directory (a new container), call `refresh_shipped_pi <image copy> <persisted copy>` before the image copy is removed. A restart of the same container finds a symlink and does nothing.
+2. `refresh_shipped_pi`:
+   - skip entirely when a metadata stamp of the image copy (paths, sizes, mtimes, hashed) equals the one stored in `.pi/.yolobox-shipped-stamp` — the same image recreated again, so no 200+ MB copy on every recreate;
+   - for each image-owned item: if the persisted path is a symlink (e.g. a lifecycle skill linked by FEATURE-001), leave it; otherwise replace it with the image's copy, keeping an existing `config.json` in an extension (generated by the entrypoint);
+   - read the previous `.pi/.yolobox-shipped` list; remove listed items the image no longer ships, unless they are symlinks; accept only names under `agent/extensions/` or `agent/skills/` with no `..`;
+   - write the new list and stamp.
+3. First start on an empty workspace: unchanged move, plus writing the list and stamp, so a later image can tell what was shipped.
+4. A workspace adopted before this change has no list: the first refresh adds/replaces only, then writes the list.
+5. Regression test `tests/pi-refresh.bats`: builds a throwaway image FROM the local yoloimage with one shipped skill changed and one removed, runs two containers on one temp workspace, asserts the change arrived, the removed skill is gone, models.json and a user skill survived.
+6. `docs/specs/box-startup.md` regen; README changelog entry.
