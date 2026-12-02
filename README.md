@@ -443,8 +443,17 @@ To retry with a different repository or ref without restarting, edit
 `/etc/yolobox/lifecycle-skills.env` (`sudo`) first; the command reads that file before its
 environment. It never asks for credentials: a private or missing repository fails with a message.
 
-Skill names pi already ships (`grill-me`, `tdd`, `code-review`) are skipped by pi's installer with a
-warning for now; Claude Code gets all of them.
+pi ships its own skills named `grill-me`, `tdd` and `code-review`. With `LIFECYCLE_SKILLS=true` the
+lifecycle versions replace them in pi too: the first run moves pi's own copies to
+`~/.pi/agent/skills-disabled/` (set aside, not deleted) and links the lifecycle ones in their place.
+
+Turning the option off later stops the updates but leaves the links in place. To go back to pi's own
+versions, remove the links and move the folders back:
+
+```bash
+cd ~/.pi/agent
+for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "skills/$n"; done
+```
 
 ## SSH Security Notes
 
@@ -463,6 +472,7 @@ warning for now; Claude Code gets all of them.
 
 ### 2026-12-02
 
+- **pi uses the lifecycle versions of `grill-me`, `tdd` and `code-review`.** With `LIFECYCLE_SKILLS=true`, pi's own skills of those names are moved to `~/.pi/agent/skills-disabled/` and the lifecycle versions linked in their place, so Claude Code and pi run the same workflow and the start no longer warns about them. See [Project-lifecycle skills](#project-lifecycle-skills-optional) for going back.
 - **Optional project-lifecycle skills (`LIFECYCLE_SKILLS`).** When `LIFECYCLE_SKILLS=true`, the box clones (first start) or updates (later starts) the lifecycle skills repository into `/workspace/.home` and links its skills for Claude Code and pi; `LIFECYCLE_SKILLS_REPO` / `LIFECYCLE_SKILLS_REF` select a fork or a fixed version. A failed fetch never stops the box; `lifecycle-skills-update` retries. Off by default. See [Project-lifecycle skills](#project-lifecycle-skills-optional).
 - **A rebuilt image now updates `~/.pi` in an existing workspace.** `~/.pi` is persisted under `/workspace/.home`, so until now a container from a newer image kept the extensions and shipped pi skills the *first* image put there. On a new container the entrypoint now copies the image's `~/.pi/agent/extensions/*` and `~/.pi/agent/skills/*` into the workspace, keeps each extension's generated `config.json`, and removes items an earlier image shipped that this one no longer does (tracked in `~/.pi/.yolobox-shipped`). Everything else in `~/.pi` — `models.json`, sessions, logins, your own skills, symlinked skills — is left alone. An edited shipped skill is replaced by the image's version: keep customizations in a skill with its own name. Recreating from the same image copies nothing.
 - **Smaller image: npm caches are no longer kept.** The global pi install and the two extension installs now clean npm's cache in the same build step, so `/root/.npm` and `~/.npm` no longer ship in the image. The default image shrinks by about 227 MB (summed layer sizes); nothing the box does changes.

@@ -113,7 +113,7 @@ The system SHALL treat every direct child of `~/.pi/agent/extensions/` and `~/.p
 
 ### Requirement: Fetch the project-lifecycle skills on request
 
-The system SHALL, when `LIFECYCLE_SKILLS` is `true`, write `LIFECYCLE_SKILLS_REPO` and `LIFECYCLE_SKILLS_REF` to `/etc/yolobox/lifecycle-skills.env` and run `lifecycle-skills-update` as the container user, which clones the repository (default `https://github.com/birko/project-lifecycle-skills`) into `/workspace/.home/project-lifecycle-skills` or, when a clone exists, points it at the configured repository and fetches; checks out the ref detached (a branch, tag or commit; empty = the repository's default branch); runs its `install.sh`, and its `pi-install.sh` when pi is installed; and prints one summary line. When the command fails, the start SHALL continue, printing a warning and that `lifecycle-skills-update` retries; the command reads its settings from that file, and from its environment only when the file is absent, so an edited file wins over the values a `docker exec` shell inherited; it never prompts for credentials. When `LIFECYCLE_SKILLS` is not `true`, nothing is fetched.
+The system SHALL, when `LIFECYCLE_SKILLS` is `true`, write `LIFECYCLE_SKILLS_REPO` and `LIFECYCLE_SKILLS_REF` to `/etc/yolobox/lifecycle-skills.env` and run `lifecycle-skills-update` as the container user, which clones the repository (default `https://github.com/birko/project-lifecycle-skills`) into `/workspace/.home/project-lifecycle-skills` or, when a clone exists, points it at the configured repository and fetches; checks out the ref detached (a branch, tag or commit; empty = the repository's default branch); runs its `install.sh`, and when pi is installed first moves every real directory in `~/.pi/agent/skills/` named like a skill in the repository's `skills/` or `skills-pi/` to `~/.pi/agent/skills-disabled/` and then runs its `pi-install.sh`; and prints one summary line. When the command fails, the start SHALL continue, printing a warning and that `lifecycle-skills-update` retries; the command reads its settings from that file, and from its environment only when the file is absent, so an edited file wins over the values a `docker exec` shell inherited; it never prompts for credentials. When `LIFECYCLE_SKILLS` is not `true`, nothing is fetched.
 
 #### Scenario: Off by default
 
@@ -149,7 +149,7 @@ The system SHALL, when `LIFECYCLE_SKILLS` is `true`, write `LIFECYCLE_SKILLS_REP
 
 - **Given** pi already has a real skill directory with the same name as a lifecycle skill
 - **When** the skills are installed
-- **Then** pi's installer skips that name with a warning and pi keeps its own version
+- **Then** pi's own directory is moved to `~/.pi/agent/skills-disabled/`, the lifecycle version is linked in its place, and one line says so; a later run finds the link and moves nothing
 
 ### Requirement: Hand over to the main process
 
