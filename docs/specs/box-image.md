@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: 51c259387a66d114f75f0e3193120bc65e34df4d
+generated-at: babdcb8304176616a2ad6c120c3fbdee0b60f6a5
 generated-on: 2026-12-02
 sources:
   - Dockerfile
@@ -139,7 +139,7 @@ The system SHALL, when the `INSTALL_PI` build argument is `true` (the default), 
 
 ### Requirement: Claude Code and shell conveniences
 
-The system SHALL install the Claude Code CLI as the container user, put `~/.local/bin` on that user's PATH, alias `claude` to `claude --dangerously-skip-permissions`, install the `deepseek_override` command into `/usr/local/bin`, install the Tmux Plugin Manager, and copy the repository's `home/yolo/` tree (tmux configuration, shell history, editor choice, pi skills) into the user's home.
+The system SHALL install the Claude Code CLI as the container user, put `~/.local/bin` on that user's PATH, alias `claude` to `claude --dangerously-skip-permissions`, install the `deepseek_override` and `lifecycle-skills-update` commands into `/usr/local/bin`, install the Tmux Plugin Manager, and copy the repository's `home/yolo/` tree (tmux configuration, shell history, editor choice, pi skills) into the user's home.
 
 #### Scenario: Interactive login shell
 

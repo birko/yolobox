@@ -41,6 +41,10 @@ services:
       # convention (avoids common forwarded ports). If unset, the extension defaults to
       # http://localhost:9369.
       SEARXNG_URL: ${SEARXNG_URL:-}
+      # Project-lifecycle skills for Claude Code and pi, fetched at start when true.
+      LIFECYCLE_SKILLS: ${LIFECYCLE_SKILLS:-}
+      LIFECYCLE_SKILLS_REPO: ${LIFECYCLE_SKILLS_REPO:-}
+      LIFECYCLE_SKILLS_REF: ${LIFECYCLE_SKILLS_REF:-}
 
     ports:
       - "${HOST_PORT:-22222}:22"

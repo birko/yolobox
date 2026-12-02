@@ -192,6 +192,13 @@ COPY home/yolo/.local/bin/deepseek_override /usr/local/bin/deepseek_override
 RUN chmod 755 /usr/local/bin/deepseek_override /home/${USERNAME}/.local/bin/deepseek_override && \
     chown ${USERNAME}:${USERNAME} /home/${USERNAME}/.local/bin/deepseek_override
 
+# lifecycle-skills-update: fetches/updates the project-lifecycle skills and links them for Claude
+# Code and pi. Run by the entrypoint when LIFECYCLE_SKILLS=true, and by hand to retry.
+COPY home/yolo/.local/bin/lifecycle-skills-update /usr/local/bin/lifecycle-skills-update
+RUN sed -i 's/\r$//' /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.local/bin/lifecycle-skills-update && \
+    chmod 755 /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.local/bin/lifecycle-skills-update && \
+    chown ${USERNAME}:${USERNAME} /home/${USERNAME}/.local/bin/lifecycle-skills-update
+
 # Install Claude Code CLI as the user
 RUN su - ${USERNAME} -c "curl -fsSL https://claude.ai/install.sh | bash"
 

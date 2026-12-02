@@ -1,0 +1,66 @@
+#!/bin/bash
+# lifecycle-skills-update — fetch or update the project-lifecycle skills and link them for
+# Claude Code (~/.claude/skills) and pi (~/.pi/agent/skills).
+#
+# Usage: lifecycle-skills-update
+#
+# Settings, from /etc/yolobox/lifecycle-skills.env when it exists (written by the entrypoint on
+# every start; edit it to retry with other values), else from the environment:
+#   LIFECYCLE_SKILLS_REPO  git URL or path (default: https://github.com/birko/project-lifecycle-skills)
+#   LIFECYCLE_SKILLS_REF   branch, tag or commit (default: the repository's default branch)
+#   LIFECYCLE_SKILLS_DIR   where the clone lives (default: /workspace/.home/project-lifecycle-skills)
+set -euo pipefail
+
+SETTINGS=/etc/yolobox/lifecycle-skills.env
+
+if [ "$(id -u)" = "0" ] && [ -n "${USERNAME:-}" ] && [ "$USERNAME" != "root" ]; then
+    exec su - "$USERNAME" -c "$(printf '%q' "$0")"
+fi
+
+# The file wins because a `docker exec` shell still carries the container's original values.
+if [ -r "$SETTINGS" ]; then
+    unset LIFECYCLE_SKILLS_REPO LIFECYCLE_SKILLS_REF
+    # shellcheck source=/dev/null
+    . "$SETTINGS"
+fi
+REPO="${LIFECYCLE_SKILLS_REPO:-https://github.com/birko/project-lifecycle-skills}"
+REF="${LIFECYCLE_SKILLS_REF:-}"
+DIR="${LIFECYCLE_SKILLS_DIR:-/workspace/.home/project-lifecycle-skills}"
+
+fail() { echo "lifecycle-skills-update: $*" >&2; exit 1; }
+
+# Never prompt for credentials: GitHub answers a missing or private repository with an
+# authentication challenge, and the box must not invite typing a password into it.
+export GIT_TERMINAL_PROMPT=0
+
+if [ -d "$DIR/.git" ]; then
+    git -C "$DIR" remote set-url origin "$REPO"
+    git -C "$DIR" fetch --quiet --tags origin || fail "could not fetch $REPO (does it exist and is it public? is the network up?)"
+    git -C "$DIR" remote set-head origin --auto >/dev/null 2>&1 || true
+    action="updated"
+else
+    [ -e "$DIR" ] && fail "$DIR exists but is not a git clone; move it aside"
+    mkdir -p "$(dirname "$DIR")"
+    git clone --quiet "$REPO" "$DIR" || fail "could not clone $REPO (does it exist and is it public? is the network up?)"
+    action="cloned"
+fi
+
+if [ -z "$REF" ]; then
+    target="origin/HEAD"
+elif git -C "$DIR" rev-parse --verify --quiet "origin/$REF^{commit}" >/dev/null; then
+    target="origin/$REF"
+elif git -C "$DIR" rev-parse --verify --quiet "$REF^{commit}" >/dev/null; then
+    target="$REF"
+else
+    fail "ref '$REF' not found in $REPO"
+fi
+git -C "$DIR" checkout --quiet --detach "$target" \
+    || fail "could not check out $target in $DIR (local changes there?)"
+
+[ -f "$DIR/install.sh" ] || fail "$REPO has no install.sh"
+bash "$DIR/install.sh" >/dev/null || fail "install.sh failed"
+if command -v pi >/dev/null 2>&1 && [ -f "$DIR/pi-install.sh" ]; then
+    bash "$DIR/pi-install.sh" >/dev/null || fail "pi-install.sh failed"
+fi
+
+echo "lifecycle-skills-update: $action $REPO at $(git -C "$DIR" rev-parse --short HEAD)${REF:+ ($REF)}"
