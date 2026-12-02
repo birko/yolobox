@@ -25,7 +25,7 @@ jira-key: null
 ## Context
 
 Found by the first `/specs regen --all` (2026-12-02), specced as-is in `docs/specs/launchers.md`.
-Three mismatches:
+Three mismatches, plus a fourth found in use on 2026-12-02:
 
 1. **App port.** `README.md` § *Exposed Ports* says port 3000 is published on host `4300` with Docker
    Compose. `docker-compose.yml` publishes only `${HOST_PORT:-22222}:22`. `yolobox-wslc.ps1` does
@@ -38,6 +38,13 @@ Three mismatches:
 3. **Host UID/GID at build.** `docker-compose.yml` passes `USER_UID` / `USER_GID` from
    `HOST_UID` / `HOST_GID`; `yolobox-wslc.ps1` does not (the entrypoint remap still fixes this at
    runtime, so the effect is a slower first start, not broken ownership).
+4. **Workspace hidden on Windows without `.env`.** `docker-compose.yml` defaults the mount to
+   `${WORKSPACE_PATH:-${HOME}/workspace/${CONTAINER_NAME:-yolo-claudecode}}`. PowerShell has no
+   `HOME`, so with no `.env` (or no `WORKSPACE_PATH` in it) the source becomes
+   `/workspace/yolo-claudecode` — a path inside Docker Desktop's VM, invisible from Windows.
+   Observed on the owner's box (`docker inspect` → `/workspace/yolo-claudecode -> /workspace`).
+   The same `.env`-less start also has no `GITHUB_USERNAME`, so SSH refuses every key; the README's
+   Quick Start does say to copy `.env.example`, but nothing warns when it was skipped.
 
 Which side is right for (1) is a choice: either Compose gains `${APP_PORT:-4300}:3000`, or the
 README stops claiming it. This is upstream's code, so the fix should be offered back
@@ -48,6 +55,7 @@ README stops claiming it. This is upstream's code, so the fix should be offered 
 - [ ] README and `docker-compose.yml` agree on whether and where port 3000 is published
 - [ ] `PI_SUBAGENTS_REPO/REF` and `PI_SEARXNG_REPO/REF` set in `.env` reach the build with Compose as they do with wslc; `.env.example` lists them
 - [ ] `yolobox-wslc.ps1` passes `USER_UID` / `USER_GID` when `HOST_UID` / `HOST_GID` are set, and `.env.wsl.example` documents them
+- [ ] On Windows, `docker compose up` without `WORKSPACE_PATH` does not mount a path inside Docker Desktop's VM: either the default resolves to the user's profile folder, or the README states plainly that `WORKSPACE_PATH` (and `GITHUB_USERNAME`) must be set on Windows
 - [ ] `docs/specs/launchers.md` regenerated and its diff reviewed
 
 ## Out of scope
