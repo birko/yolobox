@@ -25,7 +25,7 @@ browser_built() {
 
 @test "without INSTALL_BROWSER nothing of the stack is installed" {
     browser_built && skip "image built with INSTALL_BROWSER=true"
-    as_user '! command -v chromium && ! command -v Xvfb && ! command -v x11vnc && ! command -v websockify && test ! -d /opt/ms-playwright'
+    as_user '! command -v chromium && ! command -v Xvfb && ! command -v x11vnc && ! command -v websockify && ! command -v browser-start && ! command -v browser-stop && test ! -d /opt/ms-playwright'
 }
 
 @test "with INSTALL_BROWSER the box user can run Chromium, and it renders a page" {

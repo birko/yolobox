@@ -51,6 +51,8 @@ areas:
     sources:
       - entrypoint.sh
       - home/yolo/.local/bin/lifecycle-skills-update
+      - home/yolo/.local/bin/browser-start
+      - home/yolo/.local/bin/browser-stop
   - name: local-llm-wiring
     title: Wiring pi and Claude Code to local LLM and web-search endpoints
     sources:

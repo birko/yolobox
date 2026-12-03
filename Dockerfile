@@ -230,6 +230,19 @@ RUN sed -i 's/\r$//' /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.l
     chmod 755 /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.local/bin/lifecycle-skills-update && \
     chown ${USERNAME}:${USERNAME} /home/${USERNAME}/.local/bin/lifecycle-skills-update
 
+# browser-start / browser-stop: only with the browser stack (INSTALL_BROWSER); removed otherwise.
+COPY home/yolo/.local/bin/browser-start home/yolo/.local/bin/browser-stop /usr/local/bin/
+RUN set -eux; \
+    for f in browser-start browser-stop; do \
+        if [ "${INSTALL_BROWSER}" = "true" ]; then \
+            sed -i 's/\r$//' "/usr/local/bin/$f" "/home/${USERNAME}/.local/bin/$f"; \
+            chmod 755 "/usr/local/bin/$f" "/home/${USERNAME}/.local/bin/$f"; \
+            chown ${USERNAME}:${USERNAME} "/home/${USERNAME}/.local/bin/$f"; \
+        else \
+            rm -f "/usr/local/bin/$f" "/home/${USERNAME}/.local/bin/$f"; \
+        fi; \
+    done
+
 # Install Claude Code CLI as the user
 RUN su - ${USERNAME} -c "curl -fsSL https://claude.ai/install.sh | bash"
 

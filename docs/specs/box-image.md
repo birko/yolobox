@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: 1ac1de57c202d5cb246166867060bb8673f372ec
+generated-at: f509ff55e0fce8f6ddf8d630cfa31a0e2fb5c8a9
 generated-on: 2026-12-02
 sources:
   - Dockerfile
@@ -146,6 +146,12 @@ The system SHALL, when the `INSTALL_BROWSER` build argument is `true` (default `
 - **Given** the image is built with default arguments
 - **When** the container user looks for `chromium`, `Xvfb`, `x11vnc` or `websockify`
 - **Then** none is installed and `INSTALL_BROWSER` reads `false`
+
+#### Scenario: Browser commands only with the stack
+
+- **Given** the image is built with default arguments
+- **When** the container user looks for `browser-start` or `browser-stop`
+- **Then** neither exists; with `INSTALL_BROWSER=true` both are in `/usr/local/bin`
 
 #### Scenario: Built with the browser stack
 

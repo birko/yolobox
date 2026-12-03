@@ -1,0 +1,78 @@
+#!/bin/bash
+# browser-start — start the box's browser: a virtual display, VNC and noVNC to watch it, and
+# Chromium with the DevTools protocol for agents. Everything listens on 127.0.0.1 only.
+#
+# Usage: browser-start         (browser-stop ends it)
+#
+#   noVNC    http://127.0.0.1:6080/vnc.html   (from your PC: ssh -L 6080:localhost:6080 …)
+#   DevTools http://127.0.0.1:9222            (what browser automation tools connect to)
+set -euo pipefail
+
+if [ "$(id -u)" = "0" ] && [ -n "${USERNAME:-}" ] && [ "$USERNAME" != "root" ]; then
+    exec su - "$USERNAME" -c "$(printf '%q' "$0")"
+fi
+
+DISPLAY_NUM=99
+VNC_PORT=5900
+NOVNC_PORT=6080
+CDP_PORT=9222
+STATE=/tmp/yolobox-browser
+PROFILE=/workspace/.home/browser-profile
+
+fail() { echo "browser-start: $*" >&2; exit 1; }
+alive() { [ -f "$STATE/$1.pid" ] && kill -0 "$(cat "$STATE/$1.pid")" 2>/dev/null; }
+
+wait_for() {   # wait_for <what> <command...>
+    local what="$1"; shift
+    for _ in $(seq 50); do
+        if "$@" >/dev/null 2>&1; then return 0; fi
+        sleep 0.2
+    done
+    fail "$what did not come up; see $STATE/*.log"
+}
+
+instructions() {
+    cat <<EOF
+Browser running (display :$DISPLAY_NUM).
+  Watch it: from your PC, ssh -p <box ssh port> -L $NOVNC_PORT:localhost:$NOVNC_PORT yolo@<box host>
+            then open http://localhost:$NOVNC_PORT/vnc.html?autoconnect=true&resize=scale
+  Agents:   DevTools endpoint http://127.0.0.1:$CDP_PORT
+  Stop:     browser-stop
+EOF
+}
+
+command -v chromium >/dev/null && command -v Xvfb >/dev/null \
+    || fail "the browser stack is not installed; build the image with INSTALL_BROWSER=true"
+
+if alive xvfb && alive x11vnc && alive websockify && alive chromium; then
+    echo "browser-start: already running"
+    instructions
+    exit 0
+fi
+"$(dirname "$(readlink -f "$0")")/browser-stop" >/dev/null 2>&1 || true
+
+mkdir -p "$STATE" "$PROFILE"
+# A container that died with the browser open leaves profile locks behind.
+rm -f "$PROFILE"/Singleton*
+
+Xvfb ":$DISPLAY_NUM" -screen 0 1600x900x24 -nolisten tcp >"$STATE/xvfb.log" 2>&1 &
+echo $! > "$STATE/xvfb.pid"
+wait_for "the display" test -S "/tmp/.X11-unix/X$DISPLAY_NUM"
+
+x11vnc -display ":$DISPLAY_NUM" -localhost -rfbport "$VNC_PORT" -forever -shared -nopw -quiet \
+    >"$STATE/x11vnc.log" 2>&1 &
+echo $! > "$STATE/x11vnc.pid"
+wait_for "the VNC server" bash -c "echo > /dev/tcp/127.0.0.1/$VNC_PORT"
+
+websockify --web /usr/share/novnc "127.0.0.1:$NOVNC_PORT" "127.0.0.1:$VNC_PORT" \
+    >"$STATE/websockify.log" 2>&1 &
+echo $! > "$STATE/websockify.pid"
+wait_for "noVNC" curl -sf "http://127.0.0.1:$NOVNC_PORT/vnc.html"
+
+DISPLAY=":$DISPLAY_NUM" chromium --no-sandbox --disable-gpu --no-first-run --no-default-browser-check \
+    --user-data-dir="$PROFILE" --remote-debugging-address=127.0.0.1 --remote-debugging-port="$CDP_PORT" \
+    --window-position=0,0 --window-size=1600,900 about:blank >"$STATE/chromium.log" 2>&1 &
+echo $! > "$STATE/chromium.pid"
+wait_for "Chromium" curl -sf "http://127.0.0.1:$CDP_PORT/json/version"
+
+instructions

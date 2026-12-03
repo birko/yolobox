@@ -1,0 +1,28 @@
+#!/bin/bash
+# browser-stop — end what browser-start started (Chromium, noVNC, VNC, the virtual display).
+set -uo pipefail
+
+if [ "$(id -u)" = "0" ] && [ -n "${USERNAME:-}" ] && [ "$USERNAME" != "root" ]; then
+    exec su - "$USERNAME" -c "$(printf '%q' "$0")"
+fi
+
+STATE=/tmp/yolobox-browser
+stopped=0
+for name in chromium websockify x11vnc xvfb; do
+    pidfile="$STATE/$name.pid"
+    [ -f "$pidfile" ] || continue
+    pid="$(cat "$pidfile")"
+    if kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" 2>/dev/null
+        for _ in $(seq 25); do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+        kill -9 "$pid" 2>/dev/null || true
+        stopped=$((stopped + 1))
+    fi
+    rm -f "$pidfile"
+done
+
+if [ "$stopped" -eq 0 ]; then
+    echo "browser-stop: not running"
+else
+    echo "browser-stop: stopped"
+fi

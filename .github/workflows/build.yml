@@ -14,3 +14,12 @@ jobs:
         run: docker build -t yoloimage .
       - name: Run tests
         run: npx --yes bats@1.13.0 tests/
+
+  browser-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image with the browser stack (INSTALL_BROWSER=true)
+        run: docker build --build-arg INSTALL_BROWSER=true -t yolobrowser .
+      - name: Run browser tests
+        run: YOLOBOX_IMAGE=yolobrowser npx --yes bats@1.13.0 tests/browser-stack.bats tests/browser-run.bats
