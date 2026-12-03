@@ -12,6 +12,9 @@ services:
         USER_GID: ${HOST_GID:-1000}
         GITHUB_USERNAME: ${GITHUB_USERNAME}
         INSTALL_PI: ${INSTALL_PI:-true}
+        # Optional browser stack (Chromium, virtual display, noVNC); off by default.
+        INSTALL_BROWSER: ${INSTALL_BROWSER:-false}
+        PLAYWRIGHT_VERSION:
         # Extension sources: passed only when set in .env, otherwise the Dockerfile's defaults apply.
         PI_SUBAGENTS_REPO:
         PI_SUBAGENTS_REF:
