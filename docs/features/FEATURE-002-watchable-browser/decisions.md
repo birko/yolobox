@@ -40,3 +40,4 @@ Only `approved` and `changed` rows generate tasks at `/feature decompose`. No ro
 - 2026-12-02 — D3 (approved) decomposed → TASK-006
 - 2026-12-02 — D4 (approved) decomposed → TASK-007
 - 2026-12-02 — D5 (approved) decomposed → TASK-007, TASK-009
+- 2026-12-03 — D3 note, no change of state: TASK-006 measured the browser stack at about 1 GB (990 MB layer), not the few hundred MB the rationale assumed; it stays off by default, so the decision holds

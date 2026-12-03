@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: 187c63b82f12b9c89158e7b2dd360a783213fff4
+generated-at: 1ac1de57c202d5cb246166867060bb8673f372ec
 generated-on: 2026-12-02
 sources:
   - Dockerfile
@@ -136,6 +136,22 @@ The system SHALL, when the `INSTALL_PI` build argument is `true` (the default), 
 - **Given** `PI_SEARXNG_REF` names a ref whose build produces no `dist/index.js`
 - **When** the image is built with `INSTALL_PI=true`
 - **Then** the build fails, naming the repository and ref
+
+### Requirement: Optional browser stack
+
+The system SHALL, when the `INSTALL_BROWSER` build argument is `true` (default `false`), install Playwright's Chromium for the release in `PLAYWRIGHT_VERSION` (default 1.65.1) under `/opt/ms-playwright` with its system dependencies and no headless shell, link it as `/usr/local/bin/chromium`, and install Xvfb, x11vnc, noVNC with websockify and fonts, all usable by the container user; record the choice in the `INSTALL_BROWSER` environment variable; start none of it; and otherwise print `Skipping browser stack` and install nothing for it.
+
+#### Scenario: Default build
+
+- **Given** the image is built with default arguments
+- **When** the container user looks for `chromium`, `Xvfb`, `x11vnc` or `websockify`
+- **Then** none is installed and `INSTALL_BROWSER` reads `false`
+
+#### Scenario: Built with the browser stack
+
+- **Given** the image is built with `INSTALL_BROWSER=true`
+- **When** the container user runs `chromium --headless=new --no-sandbox --dump-dom` on a local page
+- **Then** the page is rendered, and `Xvfb`, `x11vnc`, `websockify` and noVNC's `vnc.html` are present
 
 ### Requirement: Claude Code and shell conveniences
 

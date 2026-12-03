@@ -10,6 +10,7 @@ ARG USER_UID=1000
 ARG USER_GID=1000
 ARG GITHUB_USERNAME=""
 ARG INSTALL_PI=true
+ARG INSTALL_BROWSER=false
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
@@ -75,6 +76,26 @@ RUN set -eux; \
     rm /tmp/node.tar.xz; \
     node --version; \
     npm --version
+
+# Optional browser stack (INSTALL_BROWSER): Playwright's Chromium for headed use, a virtual display
+# (Xvfb), a VNC server for it and noVNC to view it in a web browser. Ubuntu's chromium package is a
+# snap stub that cannot run in a container. Started by hand later, never at container start.
+ARG PLAYWRIGHT_VERSION=1.65.1
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+RUN if [ "${INSTALL_BROWSER}" = "true" ]; then \
+        set -eux; \
+        npx -y "playwright@${PLAYWRIGHT_VERSION}" install --with-deps --no-shell chromium; \
+        apt-get update; \
+        apt-get install -y --no-install-recommends xvfb x11vnc novnc websockify \
+            fonts-liberation fonts-noto-color-emoji fonts-dejavu-core; \
+        ln -s "$(ls -d "$PLAYWRIGHT_BROWSERS_PATH"/chromium-*/chrome-linux*/chrome | head -n1)" /usr/local/bin/chromium; \
+        chmod -R a+rX "$PLAYWRIGHT_BROWSERS_PATH"; \
+        chromium --version; \
+        npm cache clean --force; \
+        rm -rf /var/lib/apt/lists/* /root/.cache; \
+    else \
+        echo "Skipping browser stack (INSTALL_BROWSER=${INSTALL_BROWSER})"; \
+    fi
 
 # Install pi-coding-agent globally (optional, controlled by INSTALL_PI)
 # Package migrated from @mariozechner to the @earendil-works org (https://github.com/earendil-works/pi).
@@ -211,6 +232,7 @@ WORKDIR /workspace
 # Entrypoint renders ~/.pi/agent/models.json from template using env vars
 ENV USERNAME=${USERNAME}
 ENV INSTALL_PI=${INSTALL_PI}
+ENV INSTALL_BROWSER=${INSTALL_BROWSER}
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && \
     chmod +x /usr/local/bin/entrypoint.sh

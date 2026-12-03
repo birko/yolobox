@@ -423,6 +423,22 @@ token). Leave `CLAUDE_LOCAL_LLM` unset/`false` to keep Claude Code on the hosted
 > This is the same requirement as the `anthropic-no-timeout` pi transport; a litellm proxy in
 > front of an OpenAI-compatible server satisfies it.
 
+## Browser stack (optional)
+
+Build with `INSTALL_BROWSER=true` to put a browser in the box that agents can drive and you can watch:
+Playwright's Chromium (Ubuntu's own `chromium` package is a snap and does not run in a container), a
+virtual display (Xvfb), a VNC server and noVNC to view it in your web browser. It adds about **1 GB**
+to the image (measured: the step is 990 MB, Chromium itself 419 MB), so it is off by default.
+
+```bash
+# .env (or .env.wsl), then rebuild. PLAYWRIGHT_VERSION picks the Playwright release whose Chromium is installed.
+INSTALL_BROWSER=true
+# PLAYWRIGHT_VERSION=1.65.1
+```
+
+The pieces are installed only; nothing starts with the container. Starting the browser and viewing it are
+being added in the next steps.
+
 ## Project-lifecycle skills (optional)
 
 Set `LIFECYCLE_SKILLS=true` to give Claude Code and pi the
@@ -475,6 +491,10 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 - **3000**: Application port (host `4300` with Docker Compose, `4444` with WSL containers)
 
 ## Changelog
+
+### 2026-12-03
+
+- **Optional browser stack (`INSTALL_BROWSER`).** Building with `INSTALL_BROWSER=true` adds Playwright's Chromium (`PLAYWRIGHT_VERSION`, default 1.65.1), Xvfb, x11vnc and noVNC, about 1 GB. Off by default; nothing starts with the container yet. See [Browser stack](#browser-stack-optional).
 
 ### 2026-12-02
 

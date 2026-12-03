@@ -127,8 +127,9 @@ if ($Build -or -not (Test-Wslc image inspect $Image)) {
         $b += '--build-arg', "USERNAME=$YoloUser"
         $b += '--build-arg', "GITHUB_USERNAME=$(Get-Setting 'GITHUB_USERNAME')"
         $b += '--build-arg', "INSTALL_PI=$(Get-Setting 'INSTALL_PI' 'true')"
+        $b += '--build-arg', "INSTALL_BROWSER=$(Get-Setting 'INSTALL_BROWSER' 'false')"
         # optional: only passed when set, otherwise the Dockerfile defaults apply
-        foreach ($k in 'PI_SUBAGENTS_REPO', 'PI_SUBAGENTS_REF', 'PI_SEARXNG_REPO', 'PI_SEARXNG_REF') {
+        foreach ($k in 'PI_SUBAGENTS_REPO', 'PI_SUBAGENTS_REF', 'PI_SEARXNG_REPO', 'PI_SEARXNG_REF', 'PLAYWRIGHT_VERSION') {
             $v = Get-Setting $k
             if ($v) { $b += '--build-arg', "$k=$v" }
         }

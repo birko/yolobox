@@ -31,3 +31,4 @@ Tests run Docker containers from an image built from this repo, `yoloimage` by d
 | `pi-refresh.bats` | a rebuilt image's `~/.pi` extensions and shipped skills reach an existing workspace without touching user state |
 | `lifecycle-skills.bats` | `LIFECYCLE_SKILLS`: off by default, clone then update, ref pinning, a failed fetch that does not stop the box, the `lifecycle-skills-update` retry, and pi using the lifecycle version of a skill it ships itself (against a fake skills repo, no network) |
 | `subagent-model.bats` | the pi-subagents model override: placeholder on a fresh workspace, the discovered model (fake `/v1/models` server in a sidecar container), and the existing `models.json` when the server is gone |
+| `browser-stack.bats` | `INSTALL_BROWSER`: nothing installed by default; when built in, Chromium renders a page as the box user and the display/VNC/noVNC pieces are present. Adapts to the image: test a browser build with `YOLOBOX_IMAGE=<tag>` |
