@@ -436,8 +436,24 @@ INSTALL_BROWSER=true
 # PLAYWRIGHT_VERSION=1.65.1
 ```
 
-The pieces are installed only; nothing starts with the container. Starting the browser and viewing it are
-being added in the next steps.
+Nothing starts with the container. In the box, start and stop the browser with:
+
+```bash
+browser-start     # display, VNC, noVNC on 127.0.0.1:6080, Chromium with DevTools on 127.0.0.1:9222
+browser-stop
+```
+
+Everything listens on `127.0.0.1` inside the box only, so you watch it through your SSH connection.
+From your PC (the same works for a box on a remote server):
+
+```bash
+ssh -p 22222 -L 6080:localhost:6080 yolo@localhost
+# then open http://localhost:6080/vnc.html?autoconnect=true&resize=scale
+```
+
+You can click and type in that view to take over at any time. The browser profile (logins, cookies)
+is kept in `/workspace/.home/browser-profile`. Chromium runs with `--no-sandbox`, which a container
+needs; the box itself is the sandbox.
 
 ## Project-lifecycle skills (optional)
 
@@ -494,6 +510,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-03
 
+- **`browser-start` / `browser-stop`.** With the browser stack built in, `browser-start` runs the virtual display, VNC, noVNC on `127.0.0.1:6080` and Chromium with its DevTools endpoint on `127.0.0.1:9222`, all bound to localhost; you watch it through `ssh -L 6080:localhost:6080`. The profile persists in `/workspace/.home/browser-profile`. CI now also builds and tests the browser image.
 - **Optional browser stack (`INSTALL_BROWSER`).** Building with `INSTALL_BROWSER=true` adds Playwright's Chromium (`PLAYWRIGHT_VERSION`, default 1.65.1), Xvfb, x11vnc and noVNC, about 1 GB. Off by default; nothing starts with the container yet. See [Browser stack](#browser-stack-optional).
 
 ### 2026-12-02

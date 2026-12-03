@@ -5,6 +5,8 @@ generated-on: 2026-12-02
 sources:
   - entrypoint.sh
   - home/yolo/.local/bin/lifecycle-skills-update
+  - home/yolo/.local/bin/browser-start
+  - home/yolo/.local/bin/browser-stop
 shaped-by: [FEATURE-001]
 shaped-by-derived: true
 shaped-by-unresolved: 0
@@ -150,6 +152,28 @@ The system SHALL, when `LIFECYCLE_SKILLS` is `true`, write `LIFECYCLE_SKILLS_REP
 - **Given** pi already has a real skill directory with the same name as a lifecycle skill
 - **When** the skills are installed
 - **Then** pi's own directory is moved to `~/.pi/agent/skills-disabled/`, the lifecycle version is linked in its place, and one line says so; a later run finds the link and moves nothing
+
+### Requirement: Start and stop the browser on request
+
+The system SHALL, in an image with the browser stack, let the container user run `browser-start`, which starts a virtual display `:99`, a VNC server on it (`127.0.0.1:5900`, no password), noVNC on `127.0.0.1:6080` and Chromium on that display with `--no-sandbox`, its DevTools endpoint on `127.0.0.1:9222` and its profile in `/workspace/.home/browser-profile` (stale profile locks removed first); waits until each answers; and prints how to view it through `ssh -L 6080:localhost:6080`. When it is already running, `browser-start` says so and starts nothing; `browser-stop` ends all four, or says nothing is running. Nothing of it starts with the container.
+
+#### Scenario: Start
+
+- **Given** a running box built with `INSTALL_BROWSER=true`
+- **When** the user runs `browser-start`
+- **Then** `http://127.0.0.1:6080/vnc.html` and `http://127.0.0.1:9222/json/version` answer inside the box, and nothing listens on any other address
+
+#### Scenario: Started twice
+
+- **Given** the browser is running
+- **When** the user runs `browser-start` again
+- **Then** it reports `already running` and no second display is started
+
+#### Scenario: Stop
+
+- **Given** the browser is running
+- **When** the user runs `browser-stop`
+- **Then** no display, VNC, noVNC or Chromium process is left and nothing listens on 5900, 6080 or 9222
 
 ### Requirement: Hand over to the main process
 

@@ -147,6 +147,12 @@ The system SHALL, when the `INSTALL_BROWSER` build argument is `true` (default `
 - **When** the container user looks for `chromium`, `Xvfb`, `x11vnc` or `websockify`
 - **Then** none is installed and `INSTALL_BROWSER` reads `false`
 
+#### Scenario: Browser commands only with the stack
+
+- **Given** the image is built with default arguments
+- **When** the container user looks for `browser-start` or `browser-stop`
+- **Then** neither exists; with `INSTALL_BROWSER=true` both are in `/usr/local/bin`
+
 #### Scenario: Built with the browser stack
 
 - **Given** the image is built with `INSTALL_BROWSER=true`

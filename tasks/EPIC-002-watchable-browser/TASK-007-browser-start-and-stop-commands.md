@@ -3,7 +3,7 @@ id: TASK-007
 parent: EPIC-002
 feature: FEATURE-002
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -43,6 +43,7 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Out of scope
 
+- A box start took ~35 min after a rebuild because the ~/.pi refresh copies 232 MB of extensions into a Windows workspace → deferred to TASK-018 (found while running this task's human test plan; it blocks that test on the owner's box)
 - Launcher `-L` convenience (separate task)
 - MCP configuration
 
@@ -55,4 +56,11 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-007` — leave empty until then._
+_Drafted 2026-12-03 at pick (plan default; no grill — D4/D5 settle the behaviour)._
+
+1. `browser-start` / `browser-stop` (sources in `home/yolo/.local/bin/`, installed to `/usr/local/bin` only when `INSTALL_BROWSER=true`). Run as the box user (re-exec through `su` when started as root).
+   - start: Xvfb on `:99` (`-nolisten tcp`), x11vnc on it (`-localhost`, port 5900, no password: reachable only inside the box), websockify serving noVNC on `127.0.0.1:6080`, Chromium on the display with `--no-sandbox` (needed in the container, TASK-006), DevTools protocol on `127.0.0.1:9222`, profile `/workspace/.home/browser-profile` (stale `Singleton*` locks from a dead container removed first). Waits for each piece to answer, then prints the `ssh -L` line and the noVNC URL. Already running → says so and prints the same. State and logs in `/tmp/yolobox-browser/`.
+   - stop: ends them in reverse order; nothing running → says so.
+2. Test `tests/browser-run.bats` (skips unless the image has the browser stack): start → noVNC page and `/json/version` answer; listeners on 6080/9222/5900 bound to 127.0.0.1 only (`/proc/net/tcp`); a second start does not start a second set; stop → no process, nothing listening; profile in `/workspace/.home`.
+3. CI: a second job builds with `INSTALL_BROWSER=true` and runs `browser-stack.bats` and `browser-run.bats`.
+4. README (how to start, view locally and through a remote server, stop), changelog, spec, tests/README.
