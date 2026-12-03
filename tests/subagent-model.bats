@@ -11,18 +11,17 @@ IMAGE="${YOLOBOX_IMAGE:-yoloimage}"
 VOLUME="yolobox-test-subagent-${BATS_ROOT_PID}"
 NETWORK="yolobox-test-subagent-${BATS_ROOT_PID}"
 SERVER="yolobox-test-llm-${BATS_ROOT_PID}"
-CONFIG=/workspace/.home/.pi/agent/extensions/pi-subagents/config.json
+CONFIG=/home/yolo/.pi/agent/extensions/pi-subagents/config.json
 
-box() {
-    docker run --rm -v "$VOLUME:/workspace" "$@" true
+# Starts a box (docker run options, then the image) and prints the subagent model override its
+# start wrote. Read in the same container: the extension lives in the image, so the generated
+# config.json is per container and rewritten on every start.
+box_override() {
+    docker run --rm -v "$VOLUME:/workspace" "$@" jq -r .modelOverride "$CONFIG" | tail -n1
 }
 
 in_workspace() {
     docker run --rm -v "$VOLUME:/workspace" --entrypoint bash "$IMAGE" -c "$1"
-}
-
-override() {
-    in_workspace "jq -r .modelOverride $CONFIG"
 }
 
 setup_file() {
@@ -41,8 +40,7 @@ teardown_file() {
 }
 
 @test "fresh workspace, no endpoint: the placeholder's model" {
-    box "$IMAGE"
-    [ "$(override)" = "work/default" ]
+    [ "$(box_override "$IMAGE")" = "work/default" ]
 }
 
 @test "endpoint reachable: the first discovered model" {
@@ -50,12 +48,10 @@ teardown_file() {
         docker run --rm --network "$NETWORK" --entrypoint curl "$IMAGE" -sf "http://$SERVER:8000/v1/models" >/dev/null && break
         sleep 1
     done
-    box --network "$NETWORK" -e LLM_ENDPOINT="http://$SERVER:8000" "$IMAGE"
-    [ "$(override)" = "work/served-a" ]
+    [ "$(box_override --network "$NETWORK" -e LLM_ENDPOINT="http://$SERVER:8000" "$IMAGE")" = "work/served-a" ]
 }
 
 @test "endpoint gone on a later start: still the model models.json lists" {
-    box "$IMAGE"
+    [ "$(box_override "$IMAGE")" = "work/served-a" ]
     in_workspace "jq -e '.providers.work.models[0].id == \"served-a\"' /workspace/.home/.pi/agent/models.json"
-    [ "$(override)" = "work/served-a" ]
 }

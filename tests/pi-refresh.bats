@@ -46,7 +46,9 @@ teardown_file() {
     in_workspace 'echo "{\"user\":\"kept\"}" > /workspace/.home/.pi/agent/models.json
                   mkdir -p /workspace/.home/.pi/agent/skills/my-own
                   echo mine > /workspace/.home/.pi/agent/skills/my-own/SKILL.md
-                  echo "{\"generated\":true}" > /workspace/.home/.pi/agent/extensions/pi-searxng/config.json
+                  rm /workspace/.home/.pi/agent/extensions/pi-subagents
+                  mkdir -p /workspace/.home/.pi/agent/extensions/pi-subagents
+                  echo old-copy > /workspace/.home/.pi/agent/extensions/pi-subagents/MARKER
                   mkdir -p /workspace/linked/grill-me && echo linked > /workspace/linked/grill-me/SKILL.md
                   rm -rf /workspace/.home/.pi/agent/skills/grill-me
                   ln -s /workspace/linked/grill-me /workspace/.home/.pi/agent/skills/grill-me'
@@ -64,8 +66,18 @@ teardown_file() {
 @test "the user's own state survives the refresh" {
     in_workspace 'grep -q "\"user\":\"kept\"" /workspace/.home/.pi/agent/models.json'
     in_workspace 'grep -qx mine /workspace/.home/.pi/agent/skills/my-own/SKILL.md'
-    in_workspace 'grep -q "\"generated\":true" /workspace/.home/.pi/agent/extensions/pi-searxng/config.json'
     in_workspace 'test -L /workspace/.home/.pi/agent/skills/grill-me && grep -qx linked /workspace/.home/.pi/agent/skills/grill-me/SKILL.md'
+}
+
+@test "the workspace holds links to the image's extensions, not copies" {
+    for ext in anthropic-no-timeout pi-subagents pi-searxng; do
+        in_workspace "[ \"\$(readlink /workspace/.home/.pi/agent/extensions/$ext)\" = /opt/yolobox/pi-extensions/$ext ]"
+    done
+}
+
+@test "an extension copied into the workspace by an older image is replaced by the link" {
+    in_workspace 'test -L /workspace/.home/.pi/agent/extensions/pi-subagents'
+    in_workspace 'test ! -e /opt/yolobox/pi-extensions/pi-subagents/MARKER'
 }
 
 @test "recreating from the same image does not copy again" {
