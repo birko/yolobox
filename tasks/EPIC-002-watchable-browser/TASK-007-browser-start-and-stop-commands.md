@@ -3,7 +3,7 @@ id: TASK-007
 parent: EPIC-002
 feature: FEATURE-002
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: in-progress
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -35,11 +35,11 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Acceptance criteria
 
-- [ ] `browser-start` brings up the display, VNC, noVNC on 127.0.0.1:6080 and Chromium with CDP on 127.0.0.1:9222, and prints the viewing instructions
-- [ ] Calling it twice does not start a second set
-- [ ] `browser-stop` leaves no browser, VNC or display process running
-- [ ] No listener binds to 0.0.0.0; no new published port in `docker-compose.yml` or `yolobox-wslc.ps1`
-- [ ] Browser profile persists in `/workspace/.home` across recreates
+- [x] `browser-start` brings up the display, VNC, noVNC on 127.0.0.1:6080 and Chromium with CDP on 127.0.0.1:9222, and prints the viewing instructions
+- [x] Calling it twice does not start a second set
+- [x] `browser-stop` leaves no browser, VNC or display process running
+- [x] No listener binds to 0.0.0.0; no new published port in `docker-compose.yml` or `yolobox-wslc.ps1`
+- [x] Browser profile persists in `/workspace/.home` across recreates
 
 ## Out of scope
 
@@ -49,10 +49,20 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Human test plan
 
-- [ ] In the box: `browser-start`; from the PC: `ssh -p 22222 -L 6080:localhost:6080 yolo@localhost`, open `http://localhost:6080` → Chromium visible and clickable
-- [ ] `curl -s http://127.0.0.1:9222/json/version` in the box returns the browser version
-- [ ] `ss -ltnp` in the box shows 6080 and 9222 on 127.0.0.1 only
-- [ ] `browser-stop` → the noVNC page disconnects
+- [x] In the box: `browser-start`; from the PC: `ssh -p 22222 -L 6080:localhost:6080 yolo@localhost`, open `http://localhost:6080` → Chromium visible and clickable
+  - **Passed 2026-12-03** (owner, Compose box on TASK-018's fast start): through the `ssh -L` tunnel, `http://localhost:6080/vnc.html` showed Chromium; the owner opened a site, clicked and typed in it.
+- [x] `curl -s http://127.0.0.1:9222/json/version` in the box returns the browser version
+  - **Passed 2026-12-03** (same session): `"Browser": "Chrome/159.0.8154.6"`.
+- [x] `ss -ltnp` in the box shows 6080 and 9222 on 127.0.0.1 only
+  - **Passed 2026-12-03** (same session; the image has no `ss`, so `/proc/net/tcp` was read): `0100007F:17C0` (6080), `0100007F:2406` (9222), `0100007F:170C` (5900); the only other listeners were sshd (`00000000:0016`) and Docker's embedded DNS (`127.0.0.11`).
+- [x] `browser-stop` → the noVNC page disconnects
+  - **Passed 2026-12-03** (same session): `browser-stop: stopped`, and the noVNC tab showed the connection lost.
+
+## Outcome
+
+`browser-start` / `browser-stop` (installed only with `INSTALL_BROWSER=true`): Xvfb `:99`, x11vnc on `127.0.0.1:5900`, noVNC on `127.0.0.1:6080`, Chromium (`--no-sandbox`) with DevTools on `127.0.0.1:9222` and its profile in `/workspace/.home/browser-profile`; waits for each, prints the `ssh -L` line and URL; a second start reports `already running`; stop ends all four. No port is published by Compose or wslc.
+Tests: `tests/browser-run.bats` (5, a real box via `docker exec` after sshd takes over); `browser-stack.bats` also checks the commands are absent by default. CI gains a `browser-build` job (browser image + both browser test files). Human test plan passed on the owner's box.
+Found while testing and filed: TASK-018 (box start copied 230 MB of pi extensions into the Windows workspace, ~35 min), fixed and merged before this closed.
 
 ## Implementation plan
 

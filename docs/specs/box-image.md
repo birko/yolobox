@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: 1ac1de57c202d5cb246166867060bb8673f372ec
+generated-at: f509ff55e0fce8f6ddf8d630cfa31a0e2fb5c8a9
 generated-on: 2026-12-02
 sources:
   - Dockerfile

@@ -1,6 +1,6 @@
 ---
 area: box-startup
-generated-at: ef9d446c4eb0707431b0de067306ec571c6fc3a1
+generated-at: f509ff55e0fce8f6ddf8d630cfa31a0e2fb5c8a9
 generated-on: 2026-12-02
 sources:
   - entrypoint.sh
