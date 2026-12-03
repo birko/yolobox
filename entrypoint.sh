@@ -83,12 +83,22 @@ list_shipped_pi() {
     local root="$1" parent entry
     for parent in "${PI_SHIPPED_PARENTS[@]}"; do
         for entry in "$root/$parent"/*; do
-            if [ -d "$entry" ] && [ ! -L "$entry" ]; then
+            if [ -L "$entry" ] || [ -d "$entry" ]; then
                 echo "$parent/$(basename "$entry")"
             fi
         done
     done
     return 0
+}
+
+# A link the image ships into its extension store (Dockerfile: PI_EXTENSIONS), as opposed to a
+# link someone else made (lifecycle skills), which is never touched.
+is_image_link() {
+    [ -L "$1" ] || return 1
+    case "$(readlink "$1")" in
+        "${PI_EXTENSIONS:-/opt/yolobox/pi-extensions}"/*) return 0 ;;
+    esac
+    return 1
 }
 
 stamp_shipped_pi() {
@@ -101,10 +111,10 @@ stamp_shipped_pi() {
 }
 
 # Bring image-owned ~/.pi content from a new container's image copy ($1) into the persisted
-# copy ($2). Shipped items are replaced (an extension keeps its generated config.json),
-# items an earlier image shipped and this one does not are removed, and anything that is a
-# symlink (e.g. lifecycle skills linked by their installer) or not on the shipped lists is
-# left alone.
+# copy ($2). A shipped link (an extension) is put in place as a link, replacing an older copied
+# directory; a shipped directory (a skill) is copied over; items an earlier image shipped and
+# this one does not are removed. Links someone else made, and anything not on the shipped
+# lists, are left alone.
 refresh_shipped_pi() {
     local src="$1" dst="$2" stamp name keep
     stamp="$(stamp_shipped_pi "$src")"
@@ -116,7 +126,14 @@ refresh_shipped_pi() {
     new_list="$(list_shipped_pi "$src")"
     while IFS= read -r name; do
         [ -n "$name" ] || continue
-        if [ -L "$dst/$name" ]; then continue; fi
+        if [ -L "$dst/$name" ] && ! is_image_link "$dst/$name"; then continue; fi
+        if [ -L "$src/$name" ]; then
+            if [ "$(readlink "$dst/$name" 2>/dev/null)" = "$(readlink "$src/$name")" ]; then continue; fi
+            mkdir -p "$(dirname "$dst/$name")"
+            rm -rf "${dst:?}/$name"
+            cp -a "$src/$name" "$dst/$name"
+            continue
+        fi
         keep=""
         if [ -f "$dst/$name/config.json" ]; then
             keep="$(mktemp)"
@@ -135,7 +152,7 @@ refresh_shipped_pi() {
                 *) continue ;;
             esac
             if grep -qxF -- "$name" <<< "$new_list"; then continue; fi
-            if [ -L "$dst/$name" ]; then continue; fi
+            if [ -L "$dst/$name" ] && ! is_image_link "$dst/$name"; then continue; fi
             echo "entrypoint: removing $name (no longer shipped by the image)"
             rm -rf "${dst:?}/$name"
         done < "$dst/$PI_SHIPPED_LIST"

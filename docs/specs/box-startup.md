@@ -1,6 +1,6 @@
 ---
 area: box-startup
-generated-at: 187c63b82f12b9c89158e7b2dd360a783213fff4
+generated-at: ef9d446c4eb0707431b0de067306ec571c6fc3a1
 generated-on: 2026-12-02
 sources:
   - entrypoint.sh
@@ -87,7 +87,7 @@ The system SHALL keep `.tmux.conf`, `.claude.json`, `.bash_history`, `.tmux`, `.
 
 ### Requirement: Refresh image-owned ~/.pi content from a new image
 
-The system SHALL treat every direct child of `~/.pi/agent/extensions/` and `~/.pi/agent/skills/` in the image as image-owned, record them in `~/.pi/.yolobox-shipped` with a metadata stamp when the workspace is first seeded, and, when a new container finds an existing `/workspace/.home/.pi` and a stamp that differs from its image's, replace each image-owned item in the workspace with the image's copy (keeping an extension's existing `config.json`), remove items the previous list named that the image no longer ships, leave any item that is a symlink and anything not on the lists untouched, and write the new list and stamp.
+The system SHALL treat every direct child of `~/.pi/agent/extensions/` and `~/.pi/agent/skills/` in the image as image-owned, record them in `~/.pi/.yolobox-shipped` with a metadata stamp when the workspace is first seeded, and, when a new container finds an existing `/workspace/.home/.pi` and a stamp that differs from its image's, put each image-owned item in place in the workspace — an extension as the image's link into `/opt/yolobox/pi-extensions` (replacing a directory an older image copied there), a skill as a copy of the image's directory — remove items the previous list named that the image no longer ships, leave links someone else made and anything not on the lists untouched, and write the new list and stamp. The extensions themselves stay in the image, so the workspace holds only the links.
 
 #### Scenario: Newer image changes a shipped skill and drops another
 
@@ -100,6 +100,18 @@ The system SHALL treat every direct child of `~/.pi/agent/extensions/` and `~/.p
 - **Given** a workspace with a user-written `models.json`, a user skill `my-own` and a generated `pi-searxng/config.json`
 - **When** a container from a newer image starts on it
 - **Then** all three are unchanged
+
+#### Scenario: Extensions are links, not copies
+
+- **Given** a workspace on a Windows folder
+- **When** a box starts on it, or a rebuilt image starts on it
+- **Then** `~/.pi/agent/extensions/<name>` are links to `/opt/yolobox/pi-extensions/<name>` and no extension files are copied (measured: first start 8.2 s, persisted `~/.pi` 144 KB)
+
+#### Scenario: Extension copied by an older image
+
+- **Given** a workspace where an older image copied `pi-subagents` in as a directory
+- **When** a container from a newer image starts on it
+- **Then** the directory is replaced by the link
 
 #### Scenario: Same image recreated
 
