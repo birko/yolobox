@@ -135,14 +135,22 @@ RUN set -eux; \
 
 COPY home/yolo/ /home/${USERNAME}/
 
+# pi extensions live in the image at $PI_EXTENSIONS, and ~/.pi/agent/extensions/<name> links to them:
+# ~/.pi is persisted in the workspace, so it keeps only the links, and a rebuilt image's extensions
+# are live without copying them there. Each extension is installed in place in its own step.
+ENV PI_EXTENSIONS=/opt/yolobox/pi-extensions
+RUN mkdir -p "$PI_EXTENSIONS" && chown ${USERNAME}:${USERNAME} "$PI_EXTENSIONS"
+
 # Install anthropic-no-timeout extension dependencies (optional, controlled by INSTALL_PI)
 # Extension source is already in home/yolo/.pi/agent/extensions/anthropic-no-timeout/
 RUN if [ "${INSTALL_PI}" = "true" ]; then \
         set -eux; \
-        cd /home/${USERNAME}/.pi/agent/extensions/anthropic-no-timeout; \
+        mv /home/${USERNAME}/.pi/agent/extensions/anthropic-no-timeout "$PI_EXTENSIONS/"; \
+        cd "$PI_EXTENSIONS/anthropic-no-timeout"; \
         npm install --omit=dev; \
         npm cache clean --force; \
-        chown -R ${USERNAME}:${USERNAME} /home/${USERNAME}/.pi; \
+        ln -s "$PI_EXTENSIONS/anthropic-no-timeout" /home/${USERNAME}/.pi/agent/extensions/anthropic-no-timeout; \
+        chown -R ${USERNAME}:${USERNAME} /home/${USERNAME}/.pi "$PI_EXTENSIONS/anthropic-no-timeout"; \
         echo "Installed anthropic-no-timeout extension dependencies"; \
     else \
         echo "Skipping anthropic-no-timeout extension (INSTALL_PI=${INSTALL_PI})"; \
@@ -162,9 +170,10 @@ ARG PI_SUBAGENTS_REPO=https://github.com/MirecX/pi-subagents
 ARG PI_SUBAGENTS_REF=main
 RUN if [ "${INSTALL_PI}" = "true" ]; then \
         set -eux; \
-        su - ${USERNAME} -c "git clone '${PI_SUBAGENTS_REPO}' ~/.pi/agent/extensions/pi-subagents \
-            && git -C ~/.pi/agent/extensions/pi-subagents checkout '${PI_SUBAGENTS_REF}' \
-            && rm -rf ~/.pi/agent/extensions/pi-subagents/.git"; \
+        su - ${USERNAME} -c "git clone '${PI_SUBAGENTS_REPO}' '${PI_EXTENSIONS}/pi-subagents' \
+            && git -C '${PI_EXTENSIONS}/pi-subagents' checkout '${PI_SUBAGENTS_REF}' \
+            && rm -rf '${PI_EXTENSIONS}/pi-subagents/.git' \
+            && ln -s '${PI_EXTENSIONS}/pi-subagents' ~/.pi/agent/extensions/pi-subagents"; \
         test -f /home/${USERNAME}/.pi/agent/extensions/pi-subagents/index.ts \
           || (echo "pi-subagents clone missing index.ts (repo=${PI_SUBAGENTS_REPO} ref=${PI_SUBAGENTS_REF})" >&2 && exit 1); \
     else \
@@ -180,10 +189,11 @@ ARG PI_SEARXNG_REPO=https://github.com/MirecX/pi-searxng
 ARG PI_SEARXNG_REF=master
 RUN if [ "${INSTALL_PI}" = "true" ]; then \
         set -eux; \
-        su - ${USERNAME} -c "git clone '${PI_SEARXNG_REPO}' ~/.pi/agent/extensions/pi-searxng \
-            && git -C ~/.pi/agent/extensions/pi-searxng checkout '${PI_SEARXNG_REF}' \
-            && rm -rf ~/.pi/agent/extensions/pi-searxng/.git \
-            && cd ~/.pi/agent/extensions/pi-searxng && npm install && npm run build && npm cache clean --force"; \
+        su - ${USERNAME} -c "git clone '${PI_SEARXNG_REPO}' '${PI_EXTENSIONS}/pi-searxng' \
+            && git -C '${PI_EXTENSIONS}/pi-searxng' checkout '${PI_SEARXNG_REF}' \
+            && rm -rf '${PI_EXTENSIONS}/pi-searxng/.git' \
+            && cd '${PI_EXTENSIONS}/pi-searxng' && npm install && npm run build && npm cache clean --force \
+            && ln -s '${PI_EXTENSIONS}/pi-searxng' ~/.pi/agent/extensions/pi-searxng"; \
         test -f /home/${USERNAME}/.pi/agent/extensions/pi-searxng/dist/index.js \
           || (echo "pi-searxng build missing dist/index.js (repo=${PI_SEARXNG_REPO} ref=${PI_SEARXNG_REF})" >&2 && exit 1); \
     else \

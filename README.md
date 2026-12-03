@@ -494,6 +494,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-03
 
+- **Fast starts again after a rebuild.** The pi extensions now stay in the image (`/opt/yolobox/pi-extensions`) and the persisted `~/.pi/agent/extensions/` holds only links to them, so a rebuilt image's extensions are live without copying ~230 MB into the workspace. On a workspace in a Windows folder that copy took about 35 minutes per rebuild; a start now takes seconds. The first start after updating replaces the old copied extension folders with links once.
 - **Optional browser stack (`INSTALL_BROWSER`).** Building with `INSTALL_BROWSER=true` adds Playwright's Chromium (`PLAYWRIGHT_VERSION`, default 1.65.1), Xvfb, x11vnc and noVNC, about 1 GB. Off by default; nothing starts with the container yet. See [Browser stack](#browser-stack-optional).
 
 ### 2026-12-02
