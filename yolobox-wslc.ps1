@@ -12,7 +12,7 @@
 .EXAMPLE
   .\yolobox-wslc.ps1              # build image if missing, recreate container
   .\yolobox-wslc.ps1 -Build       # force image rebuild
-  .\yolobox-wslc.ps1 -Connect     # deploy, then ssh in
+  .\yolobox-wslc.ps1 -Connect     # deploy, then ssh in (with the browser stack, also tunnels its view)
   .\yolobox-wslc.ps1 -Down        # stop and remove container (workspace is kept)
   .\yolobox-wslc.ps1 -SkipWslConfig  # don't create/check %USERPROFILE%\.wslconfig
 #>
@@ -21,6 +21,7 @@ param(
     [string]$EnvFile = '.env.wsl',
     [int]$HostPort,                # SSH -> container :22   (default: HOST_PORT, else 33333)
     [int]$AppPort,                 # app -> container :3000 (default: APP_PORT, else 4444)
+    [int]$BrowserPort,             # -Connect tunnels this local port to the browser view (default: BROWSER_PORT, else 6080)
     [string]$ContainerName,
     [string]$WorkspacePath,
     [string]$Image,
@@ -58,6 +59,7 @@ function Get-Setting([string]$Key, [string]$Default = '') {
 
 if (-not $HostPort)      { $HostPort      = [int](Get-Setting 'HOST_PORT' '33333') }
 if (-not $AppPort)       { $AppPort       = [int](Get-Setting 'APP_PORT'  '4444') }
+if (-not $BrowserPort)   { $BrowserPort   = [int](Get-Setting 'BROWSER_PORT' '6080') }
 if (-not $ContainerName) { $ContainerName = Get-Setting 'CONTAINER_NAME' 'wsl-yolo-claudecode' }
 if (-not $Image)         { $Image         = Get-Setting 'DOCKER_IMAGE'   'wsl-yoloimage' }
 if (-not $WorkspacePath) {
@@ -192,8 +194,16 @@ if (Get-Command ssh-keygen -ErrorAction SilentlyContinue) {
     Invoke-Quiet ssh-keygen -R "[localhost]:$HostPort" | Out-Null
 }
 
+# With the browser stack, the SSH session also carries the browser view (noVNC, 6080 in the box),
+# which is never published as a port.
+$sshArgs = @('-p', $HostPort)
+if ((Get-Setting 'INSTALL_BROWSER' 'false') -eq 'true') { $sshArgs += '-L', "${BrowserPort}:localhost:6080" }
+
 Write-Host ""
-Write-Host "Ready:  ssh -p $HostPort $YoloUser@localhost"
+Write-Host "Ready:  ssh $($sshArgs -join ' ') $YoloUser@localhost"
+if ($sshArgs -contains '-L') {
+    Write-Host "Browser view (once the browser runs):  http://localhost:$BrowserPort/vnc.html?autoconnect=true&resize=scale"
+}
 Write-Host "Shell without SSH:  wslc exec -it $ContainerName su - $YoloUser"
 
-if ($Connect) { & ssh -o StrictHostKeyChecking=accept-new -p $HostPort "$YoloUser@localhost" }
+if ($Connect) { & ssh -o StrictHostKeyChecking=accept-new @sshArgs "$YoloUser@localhost" }

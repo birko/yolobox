@@ -189,7 +189,7 @@ Copy-Item .env.wsl.example .env.wsl
 |--------|---------|
 | Build image if missing, (re)create container | `.\yolobox-wslc.ps1` |
 | Force image rebuild | `.\yolobox-wslc.ps1 -Build` |
-| Deploy and SSH in | `.\yolobox-wslc.ps1 -Connect` |
+| Deploy and SSH in (with the browser stack, also tunnels its view) | `.\yolobox-wslc.ps1 -Connect` |
 | Stop and remove container (workspace kept) | `.\yolobox-wslc.ps1 -Down` |
 | Use a different env file | `.\yolobox-wslc.ps1 -EnvFile .env.other` |
 | Don't create or check `%USERPROFILE%\.wslconfig` | `.\yolobox-wslc.ps1 -SkipWslConfig` |
@@ -208,6 +208,7 @@ args), with these WSL-specific defaults:
 | `HOST_PORT` | `33333` | Host port for SSH access |
 | `APP_PORT` | `4444` | Host port mapped to container port 3000 |
 | `WORKSPACE_PATH` | `%USERPROFILE%\workspace\<CONTAINER_NAME>` | Windows path mounted at `/workspace` |
+| `BROWSER_PORT` | `6080` | With the browser stack, the local port `-Connect` tunnels to the box's browser view |
 
 The ports differ from the Docker defaults, so a Docker box and a WSL box can run at the same
 time. `host.docker.internal` in any value is rewritten to `host.wslc.internal`. If both boxes
@@ -443,13 +444,42 @@ browser-start     # display, VNC, noVNC on 127.0.0.1:6080, Chromium with DevTool
 browser-stop
 ```
 
-Everything listens on `127.0.0.1` inside the box only, so you watch it through your SSH connection.
-From your PC (the same works for a box on a remote server):
+Everything listens on `127.0.0.1` inside the box only, and no launcher publishes ports 6080 (noVNC)
+or 9222 (DevTools). You watch the browser through your SSH connection instead: `-L` forwards a port on
+your PC to the box's noVNC.
 
 ```bash
 ssh -p 22222 -L 6080:localhost:6080 yolo@localhost
 # then open http://localhost:6080/vnc.html?autoconnect=true&resize=scale
 ```
+
+`.\yolobox-wslc.ps1 -Connect` adds the `-L` by itself for a box built with the browser stack, using
+local port `BROWSER_PORT` (default 6080; give two boxes side by side different ones).
+
+**A box on a remote server** works the same, because the SSH session ends inside the box: replace
+`localhost` with the server and the port with the one it publishes for SSH. Your PC still opens
+`http://localhost:6080/…`.
+
+```bash
+ssh -p 22222 -L 6080:localhost:6080 yolo@build-server.example
+# through a jump host that is the only machine you can reach:
+ssh -J you@jump.example -p 22222 -L 6080:localhost:6080 yolo@build-server.example
+```
+
+To keep it in your SSH config (`~/.ssh/config`, on Windows `%USERPROFILE%\.ssh\config`), so that
+`ssh yolobox` always opens the tunnel:
+
+```
+Host yolobox
+    HostName build-server.example
+    Port 22222
+    User yolo
+    LocalForward 6080 localhost:6080
+    # ProxyJump you@jump.example
+```
+
+If local port 6080 is taken, pick another on the left side (`-L 6081:localhost:6080`) and open that
+port instead.
 
 **Agents use it through MCP tools.** With the browser stack, the box registers two MCP servers for
 Claude Code (`~/.claude.json`) and pi (`~/.pi/agent/mcp.json`): `playwright` (Playwright MCP — flows,
@@ -514,8 +544,13 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 - **22**: SSH server (host `22222` with Docker Compose, `33333` with WSL containers)
 - **3000**: Application port (host `4300` with Docker Compose, `4444` with WSL containers)
+- The browser stack's noVNC (6080) and DevTools (9222) are not published; reach the view through `ssh -L` (see [Browser stack](#browser-stack-optional))
 
 ## Changelog
+
+### 2026-12-04
+
+- **Browser view through SSH, documented.** `.\yolobox-wslc.ps1 -Connect` now also tunnels the browser view (local port `BROWSER_PORT`, default 6080) for a box built with the browser stack. The README shows how to watch a box on a remote server, through a jump host, and with a `LocalForward` in `~/.ssh/config`.
 
 ### 2026-12-03
 

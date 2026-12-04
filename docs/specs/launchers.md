@@ -1,7 +1,7 @@
 ---
 area: launchers
-generated-at: 3adf30e5ad7b5bcb881d1f3ec783908dee602001
-generated-on: 2026-12-02
+generated-at: 284f2c5f9e7650d92671a8013e6259b1d4e292b6
+generated-on: 2026-12-04
 sources:
   - docker-compose.yml
   - docker-compose.yml.template
@@ -9,7 +9,7 @@ sources:
   - yolobox-wslc.ps1
   - .env.example
   - .env.wsl.example
-shaped-by: [FEATURE-001]
+shaped-by: [FEATURE-001, FEATURE-002]
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---
@@ -71,13 +71,19 @@ The system SHALL, through `yolobox-redeploy.sh -n <name> [-i <image>] [-p <port>
 
 ### Requirement: WSL containers launch on Windows
 
-The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI`, any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values, and `USER_UID` / `USER_GID` from any set `HOST_UID` / `HOST_GID` when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 30 seconds for SSH; forget the old host key for that port; and print how to connect. It SHALL stop with an error when `wslc` is not installed.
+The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI`, any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values, and `USER_UID` / `USER_GID` from any set `HOST_UID` / `HOST_GID` when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 30 seconds for SSH; forget the old host key for that port; and print how to connect, which with `INSTALL_BROWSER=true` includes `-L <BROWSER_PORT>:localhost:6080` (default 6080, or `-BrowserPort`) and the noVNC address, the same SSH arguments `-Connect` uses. It SHALL stop with an error when `wslc` is not installed.
 
 #### Scenario: First run
 
 - **Given** `.env.wsl` copied from `.env.wsl.example` and no image yet
 - **When** the user runs `.\yolobox-wslc.ps1 -Connect`
 - **Then** the image is built, the container starts with SSH on 33333 and app port 4444, and an SSH session opens
+
+#### Scenario: Browser view through the SSH session
+
+- **Given** `.env.wsl` with `INSTALL_BROWSER=true` and `BROWSER_PORT=6081`
+- **When** the user runs `.\yolobox-wslc.ps1 -Connect`
+- **Then** the SSH session forwards local port 6081 to the box's port 6080, and the printed lines show the tunnel and `http://localhost:6081/vnc.html?autoconnect=true&resize=scale`
 
 #### Scenario: Host alias in a setting
 
