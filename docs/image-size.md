@@ -75,3 +75,4 @@ conservative figure.
 |---|---|---|---|---|---|
 | 2026-12-02 | TASK-014 | `npm cache clean --force` in the three npm steps | 3.15 GB (layers: pi 277 MB, anthropic-no-timeout 15 MB, pi-searxng 355 MB) | 2.84 GB (layers: 180 / 11.2 / 229 MB) | 227 MB by layer sum; 309 MB by `docker image inspect` |
 | 2026-12-03 | TASK-006 | optional browser stack, `INSTALL_BROWSER=true` (Playwright 1.65.1 Chromium, Xvfb, x11vnc, noVNC, fonts) | 2.86 GB (default) | 4.23 GB with the option | **+990 MB** by layer (Chromium 419 MB, the rest its system libraries, display, VNC and fonts); default build unchanged (the step is 4.1 kB when off) |
+| 2026-12-03 | TASK-008 | browser MCP servers (`@playwright/mcp` 0.0.86, `chrome-devtools-mcp` 1.13.0), with `INSTALL_BROWSER=true` only | 4.23 GB (browser build) | 4.27 GB | **+38 MB** to a browser build; default build unchanged (4.1 kB step) |

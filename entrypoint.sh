@@ -390,6 +390,53 @@ EOF
     fi
 fi
 
+# --- Browser MCP servers and the box-browser skill (with the browser stack) ---
+# Registered for Claude Code (~/.claude.json, user scope) and pi (~/.pi/agent/mcp.json), both
+# `mcpServers` maps. Without the stack, only entries this block made (command browser-mcp) and its
+# skill links are removed; nothing else in those files is touched.
+BROWSER_SKILL=/opt/yolobox/skills/box-browser
+
+edit_mcp_json() {   # edit_mcp_json <file> <jq filter>
+    local file="$1" filter="$2" tmp
+    [ -e "$file" ] || [ -L "$file" ] || return 0
+    [ -s "$file" ] || echo '{}' > "$file"
+    tmp="$(mktemp)"
+    if jq "$filter" "$file" > "$tmp" 2>/dev/null; then
+        cat "$tmp" > "$file"
+    else
+        echo "entrypoint: warning - $file is not valid JSON; browser MCP servers not updated there" >&2
+    fi
+    rm -f "$tmp"
+    chown "${USERNAME}:${USERNAME}" "$file"
+}
+
+MCP_FILES=("$USER_HOME/.claude.json")
+command -v pi >/dev/null 2>&1 && MCP_FILES+=("$USER_HOME/.pi/agent/mcp.json")
+SKILL_DIRS=("$USER_HOME/.claude/skills")
+command -v pi >/dev/null 2>&1 && SKILL_DIRS+=("$USER_HOME/.pi/agent/skills")
+
+if [ "${INSTALL_BROWSER:-false}" = "true" ]; then
+    for f in "${MCP_FILES[@]}"; do
+        if [ ! -s "$f" ]; then echo '{}' > "$f"; chmod 600 "$f"; fi
+        edit_mcp_json "$f" '.mcpServers.playwright = {"type":"stdio","command":"browser-mcp","args":["playwright"],"env":{}}
+            | .mcpServers["chrome-devtools"] = {"type":"stdio","command":"browser-mcp","args":["devtools"],"env":{}}'
+    done
+    for d in "${SKILL_DIRS[@]}"; do
+        mkdir -p "$d"
+        ln -sfn "$BROWSER_SKILL" "$d/box-browser"
+        chown -h "${USERNAME}:${USERNAME}" "$d" "$d/box-browser"
+    done
+else
+    for f in "${MCP_FILES[@]}"; do
+        if [ -s "$f" ] && jq -e '[.mcpServers // {} | .[] | select(.command == "browser-mcp")] | length > 0' "$f" >/dev/null 2>&1; then
+            edit_mcp_json "$f" '.mcpServers |= with_entries(select(.value.command != "browser-mcp"))'
+        fi
+    done
+    for d in "${SKILL_DIRS[@]}"; do
+        if [ "$(readlink "$d/box-browser" 2>/dev/null)" = "$BROWSER_SKILL" ]; then rm -f "$d/box-browser"; fi
+    done
+fi
+
 # --- Project-lifecycle skills (optional, gated by LIFECYCLE_SKILLS) ---
 # The settings file lets a manual `lifecycle-skills-update` in an SSH session, which does not
 # inherit this environment, use the same repository and ref.

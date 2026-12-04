@@ -1,7 +1,7 @@
 ---
 area: box-image
-generated-at: f509ff55e0fce8f6ddf8d630cfa31a0e2fb5c8a9
-generated-on: 2026-12-02
+generated-at: 74d0259d60084b0277651e77b97dbef5b7e9a11d
+generated-on: 2026-12-04
 sources:
   - Dockerfile
   - home/yolo/.bash_history
@@ -35,7 +35,7 @@ sources:
   - home/yolo/.pi/agent/skills/to-tickets/SKILL.md
   - home/yolo/.pi/agent/skills/wait-what/SKILL.md
   - home/yolo/.pi/agent/skills/wayfinder/SKILL.md
-shaped-by: [FEATURE-001, FEATURE-003]
+shaped-by: [FEATURE-001, FEATURE-002, FEATURE-003]
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---
@@ -139,7 +139,7 @@ The system SHALL, when the `INSTALL_PI` build argument is `true` (the default), 
 
 ### Requirement: Optional browser stack
 
-The system SHALL, when the `INSTALL_BROWSER` build argument is `true` (default `false`), install Playwright's Chromium for the release in `PLAYWRIGHT_VERSION` (default 1.65.1) under `/opt/ms-playwright` with its system dependencies and no headless shell, link it as `/usr/local/bin/chromium`, and install Xvfb, x11vnc, noVNC with websockify and fonts, all usable by the container user; record the choice in the `INSTALL_BROWSER` environment variable; start none of it; and otherwise print `Skipping browser stack` and install nothing for it.
+The system SHALL, when the `INSTALL_BROWSER` build argument is `true` (default `false`), install Playwright's Chromium for the release in `PLAYWRIGHT_VERSION` (default 1.65.1) under `/opt/ms-playwright` with its system dependencies and no headless shell, link it as `/usr/local/bin/chromium`, and install Xvfb, x11vnc, noVNC with websockify and fonts, Playwright MCP (`PLAYWRIGHT_MCP_VERSION`, default 0.0.86) and Chrome DevTools MCP (`CHROME_DEVTOOLS_MCP_VERSION`, default 1.13.0), and the `box-browser` skill under `/opt/yolobox/skills`, all usable by the container user; record the choice in the `INSTALL_BROWSER` environment variable; start none of it; and otherwise print `Skipping browser stack` and install nothing for it.
 
 #### Scenario: Default build
 
@@ -150,8 +150,8 @@ The system SHALL, when the `INSTALL_BROWSER` build argument is `true` (default `
 #### Scenario: Browser commands only with the stack
 
 - **Given** the image is built with default arguments
-- **When** the container user looks for `browser-start` or `browser-stop`
-- **Then** neither exists; with `INSTALL_BROWSER=true` both are in `/usr/local/bin`
+- **When** the container user looks for `browser-start`, `browser-stop`, `browser-mcp` or `/opt/yolobox/skills/box-browser`
+- **Then** none exists; with `INSTALL_BROWSER=true` the commands are in `/usr/local/bin` and the skill is in place
 
 #### Scenario: Built with the browser stack
 

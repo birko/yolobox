@@ -67,7 +67,8 @@ setup() {
 
 @test "a second browser-start does not start a second set" {
     before="$(docker exec "$BOX" pgrep -c -x Xvfb)"
-    run as_user browser-start
+    # Time-limited: a lock held by the running browser would make this wait forever.
+    run as_user 'timeout 30 browser-start'
     [ "$status" -eq 0 ]
     [[ "$output" == *"already running"* ]]
     [ "$(docker exec "$BOX" pgrep -c -x Xvfb)" = "$before" ]
