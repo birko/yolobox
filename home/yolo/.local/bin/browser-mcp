@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""browser-mcp — run a browser MCP server attached to the box's Chromium.
+
+Usage: browser-mcp playwright | devtools
+
+Relays the MCP stdio stream to the server unchanged. The browser costs memory, and agents start
+their MCP servers with every session, so it is started only when the first tool call arrives
+(browser-start, whose output goes to stderr so it never mixes into the protocol stream).
+"""
+import subprocess
+import sys
+
+CDP = "http://127.0.0.1:9222"
+SERVERS = {
+    "playwright": ["playwright-mcp", "--cdp-endpoint", CDP],
+    # No usage statistics to Google, and no trace URLs to Google's CrUX API: the box stays contained.
+    "devtools": ["chrome-devtools-mcp", "--browserUrl", CDP, "--no-usage-statistics", "--no-performance-crux"],
+}
+
+
+def main() -> int:
+    if len(sys.argv) != 2 or sys.argv[1] not in SERVERS:
+        print("usage: browser-mcp playwright|devtools", file=sys.stderr)
+        return 2
+    server = subprocess.Popen(SERVERS[sys.argv[1]], stdin=subprocess.PIPE)
+    started = False
+    try:
+        for line in sys.stdin.buffer:
+            if not started and b'"tools/call"' in line:
+                started = True
+                result = subprocess.run(["browser-start"], stdout=sys.stderr, stderr=sys.stderr)
+                if result.returncode != 0:
+                    print("browser-mcp: browser-start failed; the tool call will fail too", file=sys.stderr)
+            server.stdin.write(line)
+            server.stdin.flush()
+    except BrokenPipeError:
+        pass
+    finally:
+        try:
+            server.stdin.close()
+        except OSError:
+            pass
+    return server.wait()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

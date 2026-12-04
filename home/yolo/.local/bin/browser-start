@@ -44,6 +44,11 @@ EOF
 command -v chromium >/dev/null && command -v Xvfb >/dev/null \
     || fail "the browser stack is not installed; build the image with INSTALL_BROWSER=true"
 
+# One start at a time: both browser MCP servers may ask for the browser at once.
+mkdir -p "$STATE"
+exec 9>"$STATE/.lock"   # background processes below close fd 9 (9>&-), or they would hold the lock for good
+flock 9
+
 if alive xvfb && alive x11vnc && alive websockify && alive chromium; then
     echo "browser-start: already running"
     instructions
@@ -55,23 +60,23 @@ mkdir -p "$STATE" "$PROFILE"
 # A container that died with the browser open leaves profile locks behind.
 rm -f "$PROFILE"/Singleton*
 
-Xvfb ":$DISPLAY_NUM" -screen 0 1600x900x24 -nolisten tcp >"$STATE/xvfb.log" 2>&1 &
+Xvfb ":$DISPLAY_NUM" -screen 0 1600x900x24 -nolisten tcp >"$STATE/xvfb.log" 2>&1 9>&- &
 echo $! > "$STATE/xvfb.pid"
 wait_for "the display" test -S "/tmp/.X11-unix/X$DISPLAY_NUM"
 
 x11vnc -display ":$DISPLAY_NUM" -localhost -rfbport "$VNC_PORT" -forever -shared -nopw -quiet \
-    >"$STATE/x11vnc.log" 2>&1 &
+    >"$STATE/x11vnc.log" 2>&1 9>&- &
 echo $! > "$STATE/x11vnc.pid"
 wait_for "the VNC server" bash -c "echo > /dev/tcp/127.0.0.1/$VNC_PORT"
 
 websockify --web /usr/share/novnc "127.0.0.1:$NOVNC_PORT" "127.0.0.1:$VNC_PORT" \
-    >"$STATE/websockify.log" 2>&1 &
+    >"$STATE/websockify.log" 2>&1 9>&- &
 echo $! > "$STATE/websockify.pid"
 wait_for "noVNC" curl -sf "http://127.0.0.1:$NOVNC_PORT/vnc.html"
 
 DISPLAY=":$DISPLAY_NUM" chromium --no-sandbox --disable-gpu --no-first-run --no-default-browser-check \
     --user-data-dir="$PROFILE" --remote-debugging-address=127.0.0.1 --remote-debugging-port="$CDP_PORT" \
-    --window-position=0,0 --window-size=1600,900 about:blank >"$STATE/chromium.log" 2>&1 &
+    --window-position=0,0 --window-size=1600,900 about:blank >"$STATE/chromium.log" 2>&1 9>&- &
 echo $! > "$STATE/chromium.pid"
 wait_for "Chromium" curl -sf "http://127.0.0.1:$CDP_PORT/json/version"
 

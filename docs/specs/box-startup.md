@@ -1,13 +1,15 @@
 ---
 area: box-startup
-generated-at: f509ff55e0fce8f6ddf8d630cfa31a0e2fb5c8a9
-generated-on: 2026-12-02
+generated-at: 74d0259d60084b0277651e77b97dbef5b7e9a11d
+generated-on: 2026-12-04
 sources:
   - entrypoint.sh
   - home/yolo/.local/bin/lifecycle-skills-update
   - home/yolo/.local/bin/browser-start
   - home/yolo/.local/bin/browser-stop
-shaped-by: [FEATURE-001]
+  - home/yolo/.local/bin/browser-mcp
+  - skills/box-browser/SKILL.md
+shaped-by: [FEATURE-001, FEATURE-002]
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---
@@ -124,6 +126,28 @@ The system SHALL treat every direct child of `~/.pi/agent/extensions/` and `~/.p
 - **Given** a shipped skill name whose path in the workspace is a symlink
 - **When** a newer image refreshes the workspace
 - **Then** the symlink is left in place
+
+### Requirement: Browser tools for agents
+
+The system SHALL, on every start of a box with the browser stack, register two MCP servers in the `mcpServers` maps of `~/.claude.json` and (with pi) `~/.pi/agent/mcp.json` — `playwright` and `chrome-devtools`, both with command `browser-mcp` — and link the `box-browser` skill from `/opt/yolobox/skills` into `~/.claude/skills` and `~/.pi/agent/skills`; on a box without it, remove only entries whose command is `browser-mcp` and only skill links to that path. `browser-mcp` SHALL run the named server attached to `http://127.0.0.1:9222` (Chrome DevTools MCP with usage statistics and CrUX lookups off), relay its stdio unchanged, and run `browser-start` (output to stderr) when the first `tools/call` arrives, so that listing tools starts no browser. `browser-start` SHALL let only one start run at a time.
+
+#### Scenario: Registered with the browser stack
+
+- **Given** a box built with `INSTALL_BROWSER=true`
+- **When** it starts
+- **Then** both files list `playwright` and `chrome-devtools` with command `browser-mcp`, and `box-browser` is linked for Claude Code and pi
+
+#### Scenario: Browser started by the first tool call
+
+- **Given** an agent session that has started both servers and listed their tools
+- **When** the agent calls `browser_navigate`
+- **Then** the browser starts, the page loads, and Chrome DevTools MCP lists the same page; before that call no browser process ran
+
+#### Scenario: Rebuilt without the browser stack
+
+- **Given** a workspace where a browser build registered the servers, next to a server of the user's own
+- **When** a box without the browser stack starts on it
+- **Then** the two browser entries and the skill links are gone and the user's own server entry is still there
 
 ### Requirement: Fetch the project-lifecycle skills on request
 

@@ -97,6 +97,19 @@ RUN if [ "${INSTALL_BROWSER}" = "true" ]; then \
         echo "Skipping browser stack (INSTALL_BROWSER=${INSTALL_BROWSER})"; \
     fi
 
+# Browser MCP servers for agents (with the browser stack), attached to its Chromium by browser-mcp.
+ARG PLAYWRIGHT_MCP_VERSION=0.0.86
+ARG CHROME_DEVTOOLS_MCP_VERSION=1.13.0
+RUN if [ "${INSTALL_BROWSER}" = "true" ]; then \
+        set -eux; \
+        npm install -g "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}" "chrome-devtools-mcp@${CHROME_DEVTOOLS_MCP_VERSION}"; \
+        npm cache clean --force; \
+        command -v playwright-mcp; \
+        command -v chrome-devtools-mcp; \
+    else \
+        echo "Skipping browser MCP servers (INSTALL_BROWSER=${INSTALL_BROWSER})"; \
+    fi
+
 # Install pi-coding-agent globally (optional, controlled by INSTALL_PI)
 # Package migrated from @mariozechner to the @earendil-works org (https://github.com/earendil-works/pi).
 # Note: body-timeout fix is now handled by the anthropic-no-timeout extension
@@ -230,10 +243,13 @@ RUN sed -i 's/\r$//' /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.l
     chmod 755 /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.local/bin/lifecycle-skills-update && \
     chown ${USERNAME}:${USERNAME} /home/${USERNAME}/.local/bin/lifecycle-skills-update
 
-# browser-start / browser-stop: only with the browser stack (INSTALL_BROWSER); removed otherwise.
-COPY home/yolo/.local/bin/browser-start home/yolo/.local/bin/browser-stop /usr/local/bin/
+# browser-start / browser-stop / browser-mcp and the box-browser skill: only with the browser stack
+# (INSTALL_BROWSER); removed otherwise. The entrypoint links the skill for Claude Code and pi.
+COPY home/yolo/.local/bin/browser-start home/yolo/.local/bin/browser-stop home/yolo/.local/bin/browser-mcp /usr/local/bin/
+COPY skills/box-browser /opt/yolobox/skills/box-browser
 RUN set -eux; \
-    for f in browser-start browser-stop; do \
+    if [ "${INSTALL_BROWSER}" != "true" ]; then rm -rf /opt/yolobox/skills/box-browser; fi; \
+    for f in browser-start browser-stop browser-mcp; do \
         if [ "${INSTALL_BROWSER}" = "true" ]; then \
             sed -i 's/\r$//' "/usr/local/bin/$f" "/home/${USERNAME}/.local/bin/$f"; \
             chmod 755 "/usr/local/bin/$f" "/home/${USERNAME}/.local/bin/$f"; \

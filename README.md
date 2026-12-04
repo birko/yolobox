@@ -451,6 +451,15 @@ ssh -p 22222 -L 6080:localhost:6080 yolo@localhost
 # then open http://localhost:6080/vnc.html?autoconnect=true&resize=scale
 ```
 
+**Agents use it through MCP tools.** With the browser stack, the box registers two MCP servers for
+Claude Code (`~/.claude.json`) and pi (`~/.pi/agent/mcp.json`): `playwright` (Playwright MCP — flows,
+forms) and `chrome-devtools` (Chrome DevTools MCP — console, network, performance), both attached to the
+same Chromium. Agents start them with every session, but the browser itself only starts on the first
+browser tool call, so an unused session costs no browser memory (an idle browser is about 0.5 GB). A
+`box-browser` skill tells the agent the browser exists and to give you the `ssh -L` line so you can
+watch. Chrome DevTools MCP runs with Google usage statistics and CrUX lookups turned off. A box rebuilt
+without the browser stack removes these two registrations and the skill again.
+
 You can click and type in that view to take over at any time. The browser profile (logins, cookies)
 is kept in `/workspace/.home/browser-profile`. Chromium runs with `--no-sandbox`, which a container
 needs; the box itself is the sandbox.
@@ -510,6 +519,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-03
 
+- **Browser tools for agents.** With the browser stack, Claude Code and pi get two MCP servers — Playwright MCP 0.0.86 and Chrome DevTools MCP 1.13.0 (build args `PLAYWRIGHT_MCP_VERSION`, `CHROME_DEVTOOLS_MCP_VERSION`) — attached to the box's Chromium, plus a `box-browser` skill. The browser starts on the first browser tool call, not with every agent session. Chrome DevTools MCP's usage statistics and CrUX lookups are off. Adds 38 MB to a browser build; nothing to a default one.
 - **`browser-start` / `browser-stop`.** With the browser stack built in, `browser-start` runs the virtual display, VNC, noVNC on `127.0.0.1:6080` and Chromium with its DevTools endpoint on `127.0.0.1:9222`, all bound to localhost; you watch it through `ssh -L 6080:localhost:6080`. The profile persists in `/workspace/.home/browser-profile`. CI now also builds and tests the browser image.
 - **Fast starts again after a rebuild.** The pi extensions now stay in the image (`/opt/yolobox/pi-extensions`) and the persisted `~/.pi/agent/extensions/` holds only links to them, so a rebuilt image's extensions are live without copying ~230 MB into the workspace. On a workspace in a Windows folder that copy took about 35 minutes per rebuild; a start now takes seconds. The first start after updating replaces the old copied extension folders with links once.
 - **Optional browser stack (`INSTALL_BROWSER`).** Building with `INSTALL_BROWSER=true` adds Playwright's Chromium (`PLAYWRIGHT_VERSION`, default 1.65.1), Xvfb, x11vnc and noVNC, about 1 GB. Off by default; nothing starts with the container yet. See [Browser stack](#browser-stack-optional).
