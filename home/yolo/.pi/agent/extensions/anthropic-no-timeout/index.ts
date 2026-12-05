@@ -19,6 +19,7 @@ import {
 	calculateCost,
 	createAssistantMessageEventStream,
 	type Message,
+	registerApiProvider,
 	type Model,
 	type SimpleStreamOptions,
 	type StopReason,
@@ -231,17 +232,18 @@ function streamAnthropicNoTimeout(
 	return stream;
 }
 
-export default function (pi: ExtensionAPI) {
-	// Register a custom *api* (transport), not a concrete endpoint. pi keys the
-	// streamSimple handler by the `api` string (see registerApiProvider), so any
-	// provider in models.json can opt in per-endpoint via `"api": "anthropic-no-timeout"`
-	// while keeping its own baseUrl/apiKey. Example models.json:
-	//   "work": { "baseUrl": "http://fast:8001", "api": "openai-completions", "models": [...] }
-	//   "home": { "baseUrl": "http://slow:8001", "api": "anthropic-no-timeout", "models": [...] }
-	// baseUrl, apiKey and model id are read from the selecting provider's model at stream time
-	// (see streamAnthropicNoTimeout); no baseUrl/models are set here on purpose.
-	pi.registerProvider("anthropic-no-timeout", {
-		api: "anthropic-no-timeout",
-		streamSimple: streamAnthropicNoTimeout,
-	});
+export default function (_pi: ExtensionAPI) {
+	// Register a custom *api* (transport), not a concrete endpoint: pi looks up the stream handler
+	// for a model by its `api` string in this registry, so any provider in models.json opts in per
+	// endpoint with `"api": "anthropic-no-timeout"` and keeps its own baseUrl/apiKey/model ids, which
+	// streamAnthropicNoTimeout reads from the model at stream time. Registering a provider named
+	// "anthropic-no-timeout" instead does not reach this registry in pi 1.8 (TASK-020).
+	registerApiProvider(
+		{
+			api: "anthropic-no-timeout",
+			stream: streamAnthropicNoTimeout,
+			streamSimple: streamAnthropicNoTimeout,
+		},
+		"anthropic-no-timeout",
+	);
 }

@@ -3,7 +3,7 @@ id: TASK-020
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -56,4 +56,9 @@ subagent run — that is the first thing to establish.
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-020` — leave empty until then._
+_Drafted 2026-12-05 at pick, after reproducing._
+
+1. Reproduce in the image (pi 1.8.0) against a stand-in Anthropic Messages server: `pi -p` with a `models.json` provider on `anthropic-no-timeout` fails with `No API provider registered`.
+2. Cause: pi resolves a model whose provider has no handler for its api through pi-ai's api registry (`getApiProvider`). The extension called `pi.registerProvider("anthropic-no-timeout", {api, streamSimple})`, which attaches the handler only to a provider of that name; it returns normally, so nothing reports it. Fix in the extension: register the transport with `registerApiProvider` from `@earendil-works/pi-ai` (the same registry pi reads).
+3. Test `tests/anthropic-no-timeout.bats`: one-shot `pi -p`, and the exact child argument shape pi-subagents uses (`--no-extensions --extension <path>`), both against the stand-in server; proven to fail on the old extension.
+4. README changelog, spec `local-llm-wiring`, tests README.

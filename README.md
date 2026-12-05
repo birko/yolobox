@@ -567,6 +567,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-05
 
+- **`anthropic-no-timeout` works in one-shot pi and in subagents.** With pi 1.8, a model on the `anthropic-no-timeout` api failed with `No API provider registered for api: anthropic-no-timeout` in `pi -p` and in pi-subagents' child processes, so subagents could not use a slow Anthropic-Messages endpoint. The extension now registers the transport where pi looks it up.
 - **The SSH host key survives rebuilds.** The box makes its host keys on the first start and keeps them in the workspace, so rebuilding the image or recreating the container no longer brings `REMOTE HOST IDENTIFICATION HAS CHANGED!`. The key changes once, on the first start after this update. `yolobox-wslc.ps1` no longer deletes the `known_hosts` entry on every start.
 - **`yolobox-wslc.ps1 -Connect` waits for the SSH server.** It used to connect as soon as the port opened, while the box was still starting, and `ssh` failed with `Connection aborted`. It now waits up to 3 minutes for the SSH server's greeting and does not connect when none comes. The README explains the error for Compose too.
 

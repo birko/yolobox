@@ -1,7 +1,7 @@
 ---
 area: local-llm-wiring
-generated-at: 187c63b82f12b9c89158e7b2dd360a783213fff4
-generated-on: 2026-12-02
+generated-at: 4298d11c37ad327e2baede3d05234f1cc3e8a0b0
+generated-on: 2026-12-05
 sources:
   - entrypoint.sh
   - home/yolo/.pi/agent/extensions/anthropic-no-timeout/index.ts
@@ -100,13 +100,19 @@ The system SHALL, when `CLAUDE_LOCAL_LLM` is `true`, resolve a base URL (`CLAUDE
 
 ### Requirement: Slow-server transport for pi
 
-The system SHALL provide a pi transport named `anthropic-no-timeout` that any provider can select with `"api": "anthropic-no-timeout"`, speaks the Anthropic Messages protocol with streaming, disables the HTTP body and header timeouts, and when the request sets no maximum asks for one third of the model's `maxTokens`.
+The system SHALL provide a pi transport named `anthropic-no-timeout` that any provider can select with `"api": "anthropic-no-timeout"`, speaks the Anthropic Messages protocol with streaming, disables the HTTP body and header timeouts, and when the request sets no maximum asks for one third of the model's `maxTokens`; the transport SHALL be available wherever the extension is loaded, including one-shot `pi -p` and pi-subagents child processes.
 
 #### Scenario: Long generation on slow hardware
 
 - **Given** a provider using `anthropic-no-timeout` against a server that pauses for minutes between chunks
 - **When** pi streams a reply
 - **Then** the request is not aborted by a body timeout
+
+#### Scenario: One-shot and subagent processes
+
+- **Given** a provider using `anthropic-no-timeout` and the extension loaded (by default, or with `--no-extensions --extension <path>` as pi-subagents starts a child)
+- **When** `pi -p` sends a prompt to one of its models
+- **Then** the reply comes from that provider's server, not `No API provider registered for api: anthropic-no-timeout`
 
 ### Requirement: DeepSeek reasoning profile command
 
