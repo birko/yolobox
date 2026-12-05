@@ -7,5 +7,5 @@ _Generated 2026-12-02 14:44 by `/feature status`. **Do not hand-edit** — re-ru
 | Feature | Title | Phase | Decisions (a/c/d/r/p) | Tasks | Prototype |
 |---------|-------|-------|-----------------------|-------|-----------|
 | [FEATURE-001](FEATURE-001-lifecycle-skills-in-box/) | Lifecycle skills inside the box | done | 6/0/0/0/0 | 2/2 | pending |
-| [FEATURE-002](FEATURE-002-watchable-browser/) | A browser you can watch and take over | building | 5/0/1/0/0 | 0/4 | pending |
+| [FEATURE-002](FEATURE-002-watchable-browser/) | A browser you can watch and take over | done | 4/1/1/0/0 | 4/4 | pending |
 | [FEATURE-003](FEATURE-003-smaller-image/) | A smaller box image | building | 4/1/0/0/0 | 2/7 | pending |
