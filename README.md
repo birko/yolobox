@@ -240,7 +240,8 @@ With WSL containers, use port `33333` (or your `HOST_PORT` from `.env.wsl`).
 A box needs a moment after it starts: the SSH server starts last, after the box has set itself up
 (refreshing pi, fetching the lifecycle skills), which can take half a minute or more on a first start.
 Until then the port accepts a connection and drops it, and `ssh` says
-`kex_exchange_identification: read: Connection aborted`. Wait and try again; `docker compose logs -f`
+`kex_exchange_identification: read: Connection aborted` (with Docker Desktop:
+`Connection closed by ::1 port 22222`). Wait and try again; `docker compose logs -f`
 shows the start-up. `.\yolobox-wslc.ps1 -Connect` waits for the SSH server by itself (up to 3 minutes)
 and does not connect if it does not answer.
 
