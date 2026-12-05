@@ -3,7 +3,7 @@ id: TASK-011
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: in-progress
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -30,9 +30,9 @@ Upstream-neutral: offer back to krivulcik/yolobox (cherry-pick onto `upstream/ma
 
 ## Acceptance criteria
 
-- [ ] `.dockerignore` excludes `.git`, `.env`, `.env.*`, `helperrepos/`, `docs/`, `tasks/`, `tests/`, `.github/`
-- [ ] Image builds and contains the same files as before
-- [ ] Build-context size before/after recorded in `docs/image-size.md`
+- [x] `.dockerignore` excludes `.git`, `.env`, `.env.*`, `helperrepos/`, `docs/`, `tasks/`, `tests/`, `.github/`
+- [x] Image builds and contains the same files as before
+- [x] Build-context size before/after recorded in `docs/image-size.md`
 
 ## Out of scope
 
@@ -41,6 +41,11 @@ Upstream-neutral: offer back to krivulcik/yolobox (cherry-pick onto `upstream/ma
 ## Human test plan
 
 N/A — fully covered by the CI build and the recorded context size
+
+## Outcome
+
+`.dockerignore` excludes `.git`, `.github/`, `.claude/`, `.env`, `.env.*`, `helperrepos/`, `docs/`, `tasks/` and `tests/`. Build context 2.60 MB / 545 files → 0.41 MB / 58 files (measured by copying the whole context into a throwaway image); local `.env` and `.env.wsl`, which may hold keys, no longer reach the build. A build without the file and one with it produce identical layers (29 of 29), so the image has the same files. Recorded in `docs/image-size.md`. Full suite not re-run: no image content changed; CI builds and tests it.
+Security: removes local settings files from the build context; nothing added.
 
 ## Implementation plan
 
