@@ -178,16 +178,35 @@ Write-Host "Starting '$ContainerName' (workspace: $wsMount)..."
 Invoke-Wslc @r
 
 # --- wait for sshd ----------------------------------------------------------------
-$ready = $false
-for ($i = 0; $i -lt 30 -and -not $ready; $i++) {
+# The published port accepts connections as soon as the container runs, while the entrypoint is still
+# working and sshd is not up; those connections are dropped. Only sshd's greeting line means ready.
+function Test-SshGreeting([int]$Port) {
+    $tcp = [Net.Sockets.TcpClient]::new()
     try {
-        $tcp = [Net.Sockets.TcpClient]::new()
-        $ready = $tcp.ConnectAsync('127.0.0.1', $HostPort).Wait(1000) -and $tcp.Connected
+        if (-not $tcp.ConnectAsync('127.0.0.1', $Port).Wait(1000)) { return $false }
+        $stream = $tcp.GetStream()
+        $stream.ReadTimeout = 2000
+        $buf = [byte[]]::new(64)
+        $n = $stream.Read($buf, 0, $buf.Length)
+        return $n -ge 4 -and [Text.Encoding]::ASCII.GetString($buf, 0, 4) -eq 'SSH-'
+    } catch {
+        return $false
+    } finally {
         $tcp.Dispose()
-    } catch { }
+    }
+}
+
+$sshWaitSeconds = 180   # a first start clones the lifecycle skills and refreshes pi before sshd starts
+$ready = $false
+$deadline = (Get-Date).AddSeconds($sshWaitSeconds)
+Write-Host "Waiting for SSH on port $HostPort (the box finishes its start-up first)..."
+while (-not $ready -and (Get-Date) -lt $deadline) {
+    $ready = Test-SshGreeting $HostPort
     if (-not $ready) { Start-Sleep -Seconds 1 }
 }
-if (-not $ready) { Write-Warning "SSH not reachable on $HostPort yet. Check: wslc container logs $ContainerName" }
+if (-not $ready) {
+    Write-Warning "SSH did not answer on $HostPort within $sshWaitSeconds s. Check: wslc container logs $ContainerName"
+}
 
 # new container = new host key; drop the stale localhost entry
 if (Get-Command ssh-keygen -ErrorAction SilentlyContinue) {
@@ -206,4 +225,7 @@ if ($sshArgs -contains '-L') {
 }
 Write-Host "Shell without SSH:  wslc exec -it $ContainerName su - $YoloUser"
 
-if ($Connect) { & ssh -o StrictHostKeyChecking=accept-new @sshArgs "$YoloUser@localhost" }
+if ($Connect) {
+    if ($ready) { & ssh -o StrictHostKeyChecking=accept-new @sshArgs "$YoloUser@localhost" }
+    else { Write-Warning "Not connecting: SSH is not ready. Run the Ready line above once the logs show the box has started." }
+}

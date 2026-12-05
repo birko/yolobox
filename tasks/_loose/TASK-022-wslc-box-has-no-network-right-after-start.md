@@ -1,0 +1,56 @@
+---
+id: TASK-022
+parent: null
+feature: null
+# status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
+status: todo
+# blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
+priority: P3
+# assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
+assignee: agent
+created: 2026-12-05
+# depends-on: task or story ids this task waits for — see the tasks skill's slicing.md § Where the edges live
+depends-on: []
+blocks: []
+# findings: ids this task remediates — from a review/audit/harvest/drill pass, or from ordinary
+# field use with no pass behind it at all. Prefixes: see /tasks intake
+findings: [FIELD-005]
+pr: null
+github-issue: null
+jira-key: null
+---
+
+# A fresh wslc box cannot reach github.com right after it starts
+
+## Context
+
+Field report, seen twice on the owner's machine (WSL 3.0.5, `.wslconfig` with `networkingMode=mirrored`):
+on 2026-12-04 while testing TASK-021, and on 2026-12-05 during TASK-021's human test. Each time a freshly
+created wslc container logged, during its entrypoint:
+
+```
+fatal: unable to access 'https://github.com/birko/project-lifecycle-skills/': Failed to connect to github.com port 443 after 34 ms: Couldn't connect to server
+entrypoint: warning - lifecycle skills not updated (see the message above)
+```
+
+So the lifecycle skills are not updated on that start. The box warns as designed and
+`lifecycle-skills-update` retries by hand. The Compose box has not shown this.
+
+Cause not known. The failure comes after 34 ms, which looks like the container's network not being up yet
+when the entrypoint runs, not a slow or blocked connection. Whether it persists after start-up, and whether
+`networkingMode=mirrored` plays a part, has not been checked.
+
+## Acceptance criteria
+
+- [ ] The cause is found: whether outbound network is missing only for the first seconds of a wslc container, or longer
+- [ ] On a fresh wslc box the lifecycle skills are updated at start (for example by waiting briefly for the network or retrying the fetch), or, if the runtime cannot be helped, the README says so and how to retry
+- [ ] The Compose box's start-up is not slowed when its network is up
+
+## Out of scope
+
+- Making the entrypoint faster in general
+- The pi refresh, unless it fails the same way
+
+## Human test plan
+
+- [ ] `.\yolobox-wslc.ps1 -Connect` on a fresh container with `LIFECYCLE_SKILLS=true` → `wslc container logs` shows no `lifecycle skills not updated` warning

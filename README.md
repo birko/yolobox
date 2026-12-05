@@ -237,6 +237,13 @@ ssh -p 22222 yolo@localhost
 
 With WSL containers, use port `33333` (or your `HOST_PORT` from `.env.wsl`).
 
+A box needs a moment after it starts: the SSH server starts last, after the box has set itself up
+(refreshing pi, fetching the lifecycle skills), which can take half a minute or more on a first start.
+Until then the port accepts a connection and drops it, and `ssh` says
+`kex_exchange_identification: read: Connection aborted`. Wait and try again; `docker compose logs -f`
+shows the start-up. `.\yolobox-wslc.ps1 -Connect` waits for the SSH server by itself (up to 3 minutes)
+and does not connect if it does not answer.
+
 ### Run Claude in Yolo Mode
 
 Once connected to the container:
@@ -547,6 +554,10 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 - The browser stack's noVNC (6080) and DevTools (9222) are not published; reach the view through `ssh -L` (see [Browser stack](#browser-stack-optional))
 
 ## Changelog
+
+### 2026-12-05
+
+- **`yolobox-wslc.ps1 -Connect` waits for the SSH server.** It used to connect as soon as the port opened, while the box was still starting, and `ssh` failed with `Connection aborted`. It now waits up to 3 minutes for the SSH server's greeting and does not connect when none comes. The README explains the error for Compose too.
 
 ### 2026-12-04
 
