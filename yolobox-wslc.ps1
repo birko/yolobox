@@ -208,11 +208,6 @@ if (-not $ready) {
     Write-Warning "SSH did not answer on $HostPort within $sshWaitSeconds s. Check: wslc container logs $ContainerName"
 }
 
-# new container = new host key; drop the stale localhost entry
-if (Get-Command ssh-keygen -ErrorAction SilentlyContinue) {
-    Invoke-Quiet ssh-keygen -R "[localhost]:$HostPort" | Out-Null
-}
-
 # With the browser stack, the SSH session also carries the browser view (noVNC, 6080 in the box),
 # which is never published as a port.
 $sshArgs = @('-p', $HostPort)

@@ -36,6 +36,11 @@ entrypoint: warning - lifecycle skills not updated (see the message above)
 So the lifecycle skills are not updated on that start. The box warns as designed and
 `lifecycle-skills-update` retries by hand. The Compose box has not shown this.
 
+Seen again on 2026-12-05 while verifying TASK-019, and it is not only the first seconds: the box that had
+started 31 minutes earlier still got `Failed to connect to github.com port 443 after 53 ms`, and `wslc build`
+failed on Docker Hub with `dial tcp …:443: connect: network is unreachable`. So wslc's own network was down
+on the host, not just the box's at start; the Windows host itself was online.
+
 Cause not known. The failure comes after 34 ms, which looks like the container's network not being up yet
 when the entrypoint runs, not a slow or blocked connection. Whether it persists after start-up, and whether
 `networkingMode=mirrored` plays a part, has not been checked.

@@ -1,7 +1,7 @@
 ---
 area: box-startup
-generated-at: 74d0259d60084b0277651e77b97dbef5b7e9a11d
-generated-on: 2026-12-04
+generated-at: e1d6d7ee7cfb7e0e3083f399d0fd32a06d1fe45d
+generated-on: 2026-12-05
 sources:
   - entrypoint.sh
   - home/yolo/.local/bin/lifecycle-skills-update
@@ -210,6 +210,28 @@ The system SHALL, in an image with the browser stack, let the container user run
 - **Given** the browser is running
 - **When** the user runs `browser-stop`
 - **Then** no display, VNC, noVNC or Chromium process is left and nothing listens on 5900, 6080 or 9222
+
+### Requirement: Keep the SSH host keys with the workspace
+
+The system SHALL keep the SSH host keys in `/workspace/.ssh-host-keys/` (owned by root, mode 700, private keys 600): on every start it copies the keys found there into `/etc/ssh`, generates only the key types missing from it (announcing `generated new SSH host keys` when it does), and copies the full set back, so a box keeps its host key across image rebuilds and container recreates and a new workspace gets new keys.
+
+#### Scenario: First start on a new workspace
+
+- **Given** a workspace with no `.ssh-host-keys` folder
+- **When** a box starts on it
+- **Then** new RSA, ECDSA and Ed25519 host keys are generated, stored root-only in `/workspace/.ssh-host-keys/` and used by the SSH server
+
+#### Scenario: Rebuilt image on an existing workspace
+
+- **Given** a workspace whose box was started before
+- **When** a box from a different build of the image starts on it
+- **Then** the SSH server presents the same host key as before and nothing is generated
+
+#### Scenario: A key type is missing
+
+- **Given** a workspace whose `.ssh-host-keys` folder lacks the RSA key
+- **When** a box starts on it
+- **Then** only an RSA key is generated and the other keys are kept
 
 ### Requirement: Hand over to the main process
 

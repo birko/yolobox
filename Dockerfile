@@ -53,7 +53,7 @@ RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/s
     echo "MaxAuthTries 3" >> /etc/ssh/sshd_config && \
     echo "PasswordAuthentication no" >> /etc/ssh/sshd_config && \
     echo "ChallengeResponseAuthentication no" >> /etc/ssh/sshd_config && \
-    echo "UsePAM yes" >> /etc/ssh/sshd_config
+    echo "UsePAM yes" >> /etc/ssh/sshd_config &&     rm -f /etc/ssh/ssh_host_*
 
 # Install Node.js (>=22.19.0 required by @earendil-works/pi-coding-agent)
 # Installed from the official nodejs.org tarball rather than NodeSource: the

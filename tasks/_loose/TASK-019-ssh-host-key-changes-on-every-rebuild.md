@@ -3,7 +3,7 @@ id: TASK-019
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -15,7 +15,7 @@ blocks: []
 # findings: ids this task remediates — from a review/audit/harvest/drill pass, or from ordinary
 # field use with no pass behind it at all. Prefixes: see /tasks intake
 findings: [FIELD-002]
-pr: null
+pr: 16
 github-issue: null
 jira-key: null
 ---
@@ -41,11 +41,11 @@ or the repo.
 
 ## Acceptance criteria
 
-- [ ] A rebuilt image started on an existing workspace presents the same SSH host key as before
-- [ ] A new workspace gets its own, newly generated host keys; the image itself carries none that are used
-- [ ] Host private keys in the workspace are readable by root only
-- [ ] `yolobox-wslc.ps1` no longer needs to remove the known_hosts entry on every start (keep it only where the key really changed, or drop it), and the README says when a host key changes
-- [ ] Test: two starts from different builds on one workspace show the same host key fingerprint
+- [x] A rebuilt image started on an existing workspace presents the same SSH host key as before
+- [x] A new workspace gets its own, newly generated host keys; the image itself carries none that are used
+- [x] Host private keys in the workspace are readable by root only
+- [x] `yolobox-wslc.ps1` no longer needs to remove the known_hosts entry on every start (keep it only where the key really changed, or drop it), and the README says when a host key changes
+- [x] Test: two starts from different builds on one workspace show the same host key fingerprint
 
 ## Out of scope
 
@@ -53,8 +53,22 @@ or the repo.
 
 ## Human test plan
 
-- [ ] On the owner's box: connect once, rebuild the image, recreate → `ssh` connects without the host-key warning
+- [x] On the owner's box: connect once, rebuild the image, recreate → `ssh` connects without the host-key warning
+
+## Outcome
+
+The image carries no SSH host keys. The entrypoint keeps them in `/workspace/.ssh-host-keys/` (root, 700; private keys 600), copies them into `/etc/ssh` on every start, generates only missing key types and copies the set back, so a box keeps its identity across rebuilds and recreates and a new workspace gets its own. Copying instead of pointing sshd at the workspace keeps sshd's permission check passing on mounts without Unix permissions. `yolobox-wslc.ps1` no longer deletes the `known_hosts` entry on every start. README: when the key changes (new workspace, once after this update) and what to do; SSH Security Notes; changelog. Specs `box-image`, `box-startup`, `launchers` updated.
+Tests: `tests/ssh-host-keys.bats` (6), full suite 39/39 locally.
+Security pass: the change moves host keys out of the image (where everyone with the image shared them) into the box's own workspace, root-only inside the box. The box user has passwordless sudo and the host user can read the workspace, so root-only is defence in depth, not a boundary; README says the keys are there. No new input, network surface or dependency.
+Human test plan passed on the owner's Compose box (2026-12-05): after the one expected warning on the first start, `docker compose build --no-cache` and `up -d --force-recreate`, `ssh` connected with no host-key warning. The wslc path could not be checked: wslc had no network that day (recorded on TASK-022). Docker Desktop reports the start-up delay as `Connection closed by ::1 port 22222`; the README now names it.
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-019` — leave empty until then._
+_Drafted 2026-12-05 at pick._
+
+1. `Dockerfile`: delete `/etc/ssh/ssh_host_*` after the SSH hardening step, so the image carries no host keys.
+2. `entrypoint.sh`, before `exec`: keys live in `/workspace/.ssh-host-keys/` (outside `.home`, which is chowned to the box user; root-owned, 700, files 600). If it holds keys, copy them into `/etc/ssh` (root, 600 / 644); otherwise `ssh-keygen -A` and copy the new keys there. Copying rather than pointing `sshd` at the workspace keeps sshd's permission check passing on mounts that do not keep Unix permissions (Docker Desktop's Windows folders); checked on wslc's mount, where 700/600 hold.
+3. `yolobox-wslc.ps1`: drop the `ssh-keygen -R` on every start.
+4. README: where the host keys live, that they change only with a new workspace (or once, on the first start after upgrading), and how to clear the old entry then; changelog. Specs `box-image`, `box-startup`, `launchers`.
+5. `tests/ssh-host-keys.bats`: the image has no host keys; two starts on one workspace, the second from a different build, show the same fingerprint; a second workspace gets a different one; the key folder is root-only; sshd starts with the keys.
+6. Verify on the wslc box: recreate twice, same key, `ssh` without a warning.

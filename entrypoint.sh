@@ -453,4 +453,24 @@ if [ "${LIFECYCLE_SKILLS:-false}" = "true" ]; then
     fi
 fi
 
+# --- SSH host keys ---
+# Kept with the workspace, so a box keeps its SSH identity across rebuilds and recreates and a new
+# workspace gets its own. They are copied into /etc/ssh rather than used in place because sshd
+# refuses keys others can read, and some host mounts (Docker Desktop's Windows folders) do not keep
+# Unix permissions.
+HOST_KEYS=/workspace/.ssh-host-keys
+mkdir -p "$HOST_KEYS"
+chown root:root "$HOST_KEYS"
+chmod 700 "$HOST_KEYS"
+rm -f /etc/ssh/ssh_host_*
+cp "$HOST_KEYS"/ssh_host_* /etc/ssh/ 2>/dev/null || true
+# Generates only the key types the workspace does not have yet.
+if [ -n "$(ssh-keygen -A)" ]; then
+    echo "entrypoint: generated new SSH host keys in $HOST_KEYS"
+fi
+cp /etc/ssh/ssh_host_* "$HOST_KEYS"/
+chown root:root /etc/ssh/ssh_host_* "$HOST_KEYS"/ssh_host_*
+chmod 600 /etc/ssh/ssh_host_*_key "$HOST_KEYS"/ssh_host_*_key
+chmod 644 /etc/ssh/ssh_host_*_key.pub "$HOST_KEYS"/ssh_host_*_key.pub
+
 exec "$@"

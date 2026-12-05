@@ -1,6 +1,6 @@
 ---
 area: launchers
-generated-at: 4bb60e05ba5f553a3fd40adaf171690b713c3c03
+generated-at: e1d6d7ee7cfb7e0e3083f399d0fd32a06d1fe45d
 generated-on: 2026-12-05
 sources:
   - docker-compose.yml
@@ -71,7 +71,7 @@ The system SHALL, through `yolobox-redeploy.sh -n <name> [-i <image>] [-p <port>
 
 ### Requirement: WSL containers launch on Windows
 
-The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI`, any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values, and `USER_UID` / `USER_GID` from any set `HOST_UID` / `HOST_GID` when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 180 seconds until the SSH port answers with a greeting starting `SSH-` (an accepted connection that sends nothing does not count); forget the old host key for that port; and print how to connect, which with `INSTALL_BROWSER=true` includes `-L <BROWSER_PORT>:localhost:6080` (default 6080, or `-BrowserPort`) and the noVNC address, the same SSH arguments `-Connect` uses. With `-Connect` it SHALL open the SSH session only when the greeting came, and otherwise warn with the log command and not connect. It SHALL stop with an error when `wslc` is not installed.
+The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI`, any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values, and `USER_UID` / `USER_GID` from any set `HOST_UID` / `HOST_GID` when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 180 seconds until the SSH port answers with a greeting starting `SSH-` (an accepted connection that sends nothing does not count); and print how to connect, which with `INSTALL_BROWSER=true` includes `-L <BROWSER_PORT>:localhost:6080` (default 6080, or `-BrowserPort`) and the noVNC address, the same SSH arguments `-Connect` uses. With `-Connect` it SHALL open the SSH session only when the greeting came, and otherwise warn with the log command and not connect. It SHALL stop with an error when `wslc` is not installed.
 
 #### Scenario: First run
 
