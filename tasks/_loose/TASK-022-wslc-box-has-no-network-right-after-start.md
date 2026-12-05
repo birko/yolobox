@@ -41,6 +41,9 @@ started 31 minutes earlier still got `Failed to connect to github.com port 443 a
 failed on Docker Hub with `dial tcp …:443: connect: network is unreachable`. So wslc's own network was down
 on the host, not just the box's at start; the Windows host itself was online.
 
+`wsl --shutdown` (2026-12-05) did not help: afterwards `wslc run --rm ubuntu:24.04` still failed to pull
+with `network is unreachable`, while Docker Desktop on the same machine had network.
+
 Cause not known. The failure comes after 34 ms, which looks like the container's network not being up yet
 when the entrypoint runs, not a slow or blocked connection. Whether it persists after start-up, and whether
 `networkingMode=mirrored` plays a part, has not been checked.
