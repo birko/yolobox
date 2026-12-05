@@ -3,7 +3,7 @@ id: FEATURE-002
 created: 2026-12-02
 owner: František Bereň
 # status — one of: idea, review (built, sign-off pending), done, dropped, superseded
-status: idea
+status: done
 # superseded-by: <FEATURE-NNN> — written by /feature decide when it supersedes this feature; absent otherwise
 ---
 
