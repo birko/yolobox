@@ -3,7 +3,7 @@ id: TASK-013
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -45,4 +45,10 @@ Upstream-neutral: offer back.
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-013` — leave empty until then._
+_Drafted 2026-12-05 at pick, after measuring._
+
+Approach changed from the Context's "separate stage": in the same build step, after `npm run build`, run `npm prune --omit=dev --omit=peer`. Same result in the image (no TypeScript or dev dependencies) with a one-line diff, closer to upstream's layout. Measuring found the larger waste is the **peer** dependency: npm installs a second copy of pi (`@earendil-works/pi-coding-agent` with its OpenAI, Anthropic, Google and AWS SDKs) into the extension, although pi itself loads the extension. 219 MB → 21 MB in a trial. The two runtime imports that are dev dependencies (`@earendil-works/pi-tui`, `@sinclair/typebox`) are provided by pi's loader.
+
+1. `Dockerfile`: `npm prune --omit=dev --omit=peer` after the build.
+2. `tests/pi-web-tools.bats`: a stand-in model calls `web_fetch` and `internet_search` (stand-in page and SearXNG), checks the results come back; and TypeScript and the peer copy of pi are absent.
+3. Measure the image and layer before/after; record in `docs/image-size.md`; changelog.

@@ -205,7 +205,7 @@ RUN if [ "${INSTALL_PI}" = "true" ]; then \
         su - ${USERNAME} -c "git clone '${PI_SEARXNG_REPO}' '${PI_EXTENSIONS}/pi-searxng' \
             && git -C '${PI_EXTENSIONS}/pi-searxng' checkout '${PI_SEARXNG_REF}' \
             && rm -rf '${PI_EXTENSIONS}/pi-searxng/.git' \
-            && cd '${PI_EXTENSIONS}/pi-searxng' && npm install && npm run build && npm cache clean --force \
+            && cd '${PI_EXTENSIONS}/pi-searxng' && npm install && npm run build && npm prune --omit=dev --omit=peer && npm cache clean --force \
             && ln -s '${PI_EXTENSIONS}/pi-searxng' ~/.pi/agent/extensions/pi-searxng"; \
         test -f /home/${USERNAME}/.pi/agent/extensions/pi-searxng/dist/index.js \
           || (echo "pi-searxng build missing dist/index.js (repo=${PI_SEARXNG_REPO} ref=${PI_SEARXNG_REF})" >&2 && exit 1); \
