@@ -3,7 +3,7 @@ id: TASK-011
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -44,4 +44,9 @@ N/A — fully covered by the CI build and the recorded context size
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-011` — leave empty until then._
+_Drafted 2026-12-05 at pick._
+
+1. Measure the build context before: a throwaway build (`FROM busybox`, `COPY . /ctx`, `du`) over the repo as it is on disk, local `.env*` and `helperrepos/` included.
+2. `.dockerignore`: `.git`, `.github/`, `.env`, `.env.*`, `helperrepos/`, `docs/`, `tasks/`, `tests/`, plus `.claude/`. Everything the Dockerfile copies (`home/yolo/`, `skills/`, `entrypoint.sh`) stays.
+3. Measure again; rebuild `yoloimage` and check the image ID is unchanged (every `COPY` layer a cache hit means the same files went in).
+4. Record both in `docs/image-size.md`; changelog line in README.
