@@ -1,7 +1,7 @@
 ---
 area: box-image
-generated-at: 74d0259d60084b0277651e77b97dbef5b7e9a11d
-generated-on: 2026-12-04
+generated-at: e1d6d7ee7cfb7e0e3083f399d0fd32a06d1fe45d
+generated-on: 2026-12-05
 sources:
   - Dockerfile
   - home/yolo/.bash_history
@@ -69,7 +69,7 @@ The system SHALL create a non-root user named by the `USERNAME` build argument (
 
 ### Requirement: Key-only, hardened SSH
 
-The system SHALL install an SSH server configured to refuse password and challenge-response logins, refuse root login, allow only the container user, limit login grace time to 20 seconds and authentication attempts to 3, and run in the foreground as the container's default command.
+The system SHALL install an SSH server configured to refuse password and challenge-response logins, refuse root login, allow only the container user, limit login grace time to 20 seconds and authentication attempts to 3, and run in the foreground as the container's default command. The image SHALL carry no SSH host keys; the entrypoint provides them at start.
 
 #### Scenario: Password login attempt
 
@@ -82,6 +82,12 @@ The system SHALL install an SSH server configured to refuse password and challen
 - **Given** a running box
 - **When** a client tries to log in as `root`
 - **Then** the login is refused
+
+#### Scenario: No host keys in the image
+
+- **Given** the built image
+- **When** `/etc/ssh` is listed without running the entrypoint
+- **Then** no `ssh_host_*` file is there
 
 ### Requirement: Authorized keys from GitHub
 

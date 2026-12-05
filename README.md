@@ -244,6 +244,13 @@ Until then the port accepts a connection and drops it, and `ssh` says
 shows the start-up. `.\yolobox-wslc.ps1 -Connect` waits for the SSH server by itself (up to 3 minutes)
 and does not connect if it does not answer.
 
+The box's SSH host key belongs to its workspace, so rebuilding the image or recreating the container
+keeps it, and `ssh` connects without a warning. A box on a new workspace has a new key. So does the
+first start after upgrading to a yolobox version with this behaviour (2026-12-05), because older images
+carried their own keys. Then `ssh` stops with `REMOTE HOST IDENTIFICATION HAS CHANGED!`; if you expected
+the change, remove the old entry, for example `ssh-keygen -R "[localhost]:22222"`, and connect again. At
+any other time, find out why the key changed before you accept it.
+
 ### Run Claude in Yolo Mode
 
 Once connected to the container:
@@ -546,6 +553,8 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 - Only the specified user is allowed to connect
 - Public key authentication is required
 - The user has passwordless sudo access inside the container
+- The SSH host keys are made by the box on its first start and kept in `/workspace/.ssh-host-keys/`
+  (readable by root only); the image carries none. Deleting that folder gives the box a new identity
 
 ## Exposed Ports
 
@@ -557,6 +566,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-05
 
+- **The SSH host key survives rebuilds.** The box makes its host keys on the first start and keeps them in the workspace, so rebuilding the image or recreating the container no longer brings `REMOTE HOST IDENTIFICATION HAS CHANGED!`. The key changes once, on the first start after this update. `yolobox-wslc.ps1` no longer deletes the `known_hosts` entry on every start.
 - **`yolobox-wslc.ps1 -Connect` waits for the SSH server.** It used to connect as soon as the port opened, while the box was still starting, and `ssh` failed with `Connection aborted`. It now waits up to 3 minutes for the SSH server's greeting and does not connect when none comes. The README explains the error for Compose too.
 
 ### 2026-12-04
