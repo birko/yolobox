@@ -3,7 +3,7 @@ id: TASK-019
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -57,4 +57,11 @@ or the repo.
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-019` — leave empty until then._
+_Drafted 2026-12-05 at pick._
+
+1. `Dockerfile`: delete `/etc/ssh/ssh_host_*` after the SSH hardening step, so the image carries no host keys.
+2. `entrypoint.sh`, before `exec`: keys live in `/workspace/.ssh-host-keys/` (outside `.home`, which is chowned to the box user; root-owned, 700, files 600). If it holds keys, copy them into `/etc/ssh` (root, 600 / 644); otherwise `ssh-keygen -A` and copy the new keys there. Copying rather than pointing `sshd` at the workspace keeps sshd's permission check passing on mounts that do not keep Unix permissions (Docker Desktop's Windows folders); checked on wslc's mount, where 700/600 hold.
+3. `yolobox-wslc.ps1`: drop the `ssh-keygen -R` on every start.
+4. README: where the host keys live, that they change only with a new workspace (or once, on the first start after upgrading), and how to clear the old entry then; changelog. Specs `box-image`, `box-startup`, `launchers`.
+5. `tests/ssh-host-keys.bats`: the image has no host keys; two starts on one workspace, the second from a different build, show the same fingerprint; a second workspace gets a different one; the key folder is root-only; sshd starts with the keys.
+6. Verify on the wslc box: recreate twice, same key, `ssh` without a warning.
