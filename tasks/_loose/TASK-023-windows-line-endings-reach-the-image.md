@@ -40,11 +40,18 @@ files: `home/yolo/.local/bin/deepseek_override`, `yolobox-redeploy.sh`, `home/yo
 in the Dockerfile). The owner's clone was fixed by re-checking the files out; any other Windows clone made
 before `.gitattributes` has the same problem.
 
+Fixing the clone is not enough for an existing box: the entrypoint keeps the workspace copies of
+`.tmux.conf` and `.bash_history` (`LINK_FILES`, under `/workspace/.home`) across rebuilds, so after the
+rebuild tmux still failed with `/workspace/.home/.tmux.conf:5: unknown command:`. The owner's copy was
+unedited (identical to the repo's apart from CR) and was fixed in place with `sed -i 's/\r$//'`;
+`/workspace/.home/.bash_history` still has 3 lines ending in CR (the seeded entries).
+
 ## Acceptance criteria
 
 - [ ] An image build from a working tree with CRLF in a file the image copies fails, naming the file(s) and a safe way to fix the clone (re-check out the named files that have no local changes; never a command that discards uncommitted work)
 - [ ] A clean (LF) tree builds as before; CI unaffected
-- [ ] Test covering both cases; README troubleshooting note
+- [ ] A workspace already holding a CRLF copy of a persisted home file is repaired or clearly reported (decide at plan time; only strip CR, never replace the user's content)
+- [ ] Test covering these cases; README troubleshooting note
 
 ## Out of scope
 
