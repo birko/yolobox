@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: e1d6d7ee7cfb7e0e3083f399d0fd32a06d1fe45d
+generated-at: 5bcd4d5522104977bcddf9d963ca3f0f238a4159
 generated-on: 2026-12-05
 sources:
   - Dockerfile
@@ -123,7 +123,7 @@ The system SHALL install curl, vim, mc, wget, gpg, unzip, the SSH client, expect
 
 ### Requirement: Optional pi coding agent and extensions
 
-The system SHALL, when the `INSTALL_PI` build argument is `true` (the default), install `@earendil-works/pi-coding-agent` globally, install the production dependencies of the bundled `anthropic-no-timeout` extension, clone the pi-subagents extension from `PI_SUBAGENTS_REPO` at `PI_SUBAGENTS_REF` and the pi-searxng extension from `PI_SEARXNG_REPO` at `PI_SEARXNG_REF` (building the latter), and fail the build when any of these is missing its entry file; and when `INSTALL_PI` is anything else, skip all of it and print a `Skipping` message instead.
+The system SHALL, when the `INSTALL_PI` build argument is `true` (the default), install `@earendil-works/pi-coding-agent` globally, install the production dependencies of the bundled `anthropic-no-timeout` extension, clone the pi-subagents extension from `PI_SUBAGENTS_REPO` at `PI_SUBAGENTS_REF` and the pi-searxng extension from `PI_SEARXNG_REPO` at `PI_SEARXNG_REF` (building the latter and keeping only its runtime dependencies, without dev or peer dependencies), and fail the build when any of these is missing its entry file; and when `INSTALL_PI` is anything else, skip all of it and print a `Skipping` message instead.
 
 #### Scenario: Default build
 
