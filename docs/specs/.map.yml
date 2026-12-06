@@ -42,6 +42,7 @@ areas:
     title: What the sandbox image contains
     sources:
       - Dockerfile
+      - yolobox-strip-crlf
       - home/yolo/.bash_history
       - home/yolo/.selected_editor
       - home/yolo/.tmux.conf

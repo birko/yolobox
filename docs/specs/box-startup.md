@@ -1,7 +1,7 @@
 ---
 area: box-startup
-generated-at: e1d6d7ee7cfb7e0e3083f399d0fd32a06d1fe45d
-generated-on: 2026-12-05
+generated-at: 7d9b37fdd77d1cf7e39044a40db02216185b374a
+generated-on: 2026-12-06
 sources:
   - entrypoint.sh
   - home/yolo/.local/bin/lifecycle-skills-update
@@ -67,7 +67,7 @@ The system SHALL, on every start, give every file in the user's home that is not
 
 ### Requirement: Persist selected home items in the workspace
 
-The system SHALL keep `.tmux.conf`, `.claude.json`, `.bash_history`, `.tmux`, `.pi`, `.claude` and `.local/share/tmux/resurrect` under `/workspace/.home` and replace each one in the user's home with a symlink to it: on the first start an item that exists in the image is moved there (seeding it), a missing directory is created empty, and a missing file is left as a dangling link; on later starts the copy already in `/workspace/.home` is used and the image's version of that item is deleted, after the image-owned part of `.pi` is refreshed as the next requirement says.
+The system SHALL keep `.tmux.conf`, `.claude.json`, `.bash_history`, `.tmux`, `.pi`, `.claude` and `.local/share/tmux/resurrect` under `/workspace/.home` and replace each one in the user's home with a symlink to it: on the first start an item that exists in the image is moved there (seeding it), a missing directory is created empty, and a missing file is left as a dangling link; on later starts the copy already in `/workspace/.home` is used and the image's version of that item is deleted, after the image-owned part of `.pi` is refreshed as the next requirement says; and on every start remove the carriage return before each line end from the workspace copies of `.tmux.conf` and `.bash_history`, keeping their content, owner and mode, and log `entrypoint: yolobox-strip-crlf: removed Windows line endings from <file>` for each file changed.
 
 #### Scenario: First start on an empty workspace
 
@@ -80,6 +80,12 @@ The system SHALL keep `.tmux.conf`, `.claude.json`, `.bash_history`, `.tmux`, `.
 - **Given** a workspace whose `/workspace/.home/.pi` came from an earlier container
 - **When** a container from a newly built image starts on it
 - **Then** `~/.pi` links to the earlier copy, updated with the newer image's extensions and shipped skills
+
+#### Scenario: Workspace copy with Windows line endings
+
+- **Given** a workspace whose `/workspace/.home/.tmux.conf` an earlier image seeded with Windows line endings
+- **When** the container starts
+- **Then** the file keeps its lines and owner without the carriage returns, and the log names it
 
 #### Scenario: Agent login survives a recreate
 

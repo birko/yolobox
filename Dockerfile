@@ -165,7 +165,11 @@ RUN set -eux; \
     mkdir /workspace; \
     chown ${USERNAME}: /workspace
 
+COPY yolobox-strip-crlf /usr/local/bin/yolobox-strip-crlf
+RUN sed -i 's/\r$//' /usr/local/bin/yolobox-strip-crlf && chmod 755 /usr/local/bin/yolobox-strip-crlf
+
 COPY home/yolo/ /home/${USERNAME}/
+RUN yolobox-strip-crlf /home/${USERNAME}
 
 # pi extensions live in the image at $PI_EXTENSIONS, and ~/.pi/agent/extensions/<name> links to them:
 # ~/.pi is persisted in the workspace, so it keeps only the links, and a rebuilt image's extensions
@@ -258,8 +262,7 @@ RUN chmod 755 /usr/local/bin/deepseek_override /home/${USERNAME}/.local/bin/deep
 # lifecycle-skills-update: fetches/updates the project-lifecycle skills and links them for Claude
 # Code and pi. Run by the entrypoint when LIFECYCLE_SKILLS=true, and by hand to retry.
 COPY home/yolo/.local/bin/lifecycle-skills-update /usr/local/bin/lifecycle-skills-update
-RUN sed -i 's/\r$//' /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.local/bin/lifecycle-skills-update && \
-    chmod 755 /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.local/bin/lifecycle-skills-update && \
+RUN chmod 755 /usr/local/bin/lifecycle-skills-update /home/${USERNAME}/.local/bin/lifecycle-skills-update && \
     chown ${USERNAME}:${USERNAME} /home/${USERNAME}/.local/bin/lifecycle-skills-update
 
 # browser-start / browser-stop / browser-mcp and the box-browser skill: only with the browser stack
@@ -270,7 +273,6 @@ RUN set -eux; \
     if [ "${INSTALL_BROWSER}" != "true" ]; then rm -rf /opt/yolobox/skills/box-browser; fi; \
     for f in browser-start browser-stop browser-mcp; do \
         if [ "${INSTALL_BROWSER}" = "true" ]; then \
-            sed -i 's/\r$//' "/usr/local/bin/$f" "/home/${USERNAME}/.local/bin/$f"; \
             chmod 755 "/usr/local/bin/$f" "/home/${USERNAME}/.local/bin/$f"; \
             chown ${USERNAME}:${USERNAME} "/home/${USERNAME}/.local/bin/$f"; \
         else \
@@ -294,7 +296,10 @@ ENV INSTALL_BROWSER=${INSTALL_BROWSER}
 ENV INSTALL_DOTNET=${INSTALL_DOTNET}
 ENV INSTALL_EXTRAS=${INSTALL_EXTRAS}
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && \
+# Windows line endings out of the box's own files outside the home (the home is done after its COPY).
+RUN yolobox-strip-crlf /usr/local/bin/entrypoint.sh /usr/local/bin/deepseek_override \
+        /usr/local/bin/lifecycle-skills-update /usr/local/bin/browser-start /usr/local/bin/browser-stop \
+        /usr/local/bin/browser-mcp /opt/yolobox/skills && \
     chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 22

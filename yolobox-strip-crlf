@@ -1,0 +1,17 @@
+#!/bin/sh
+# Removes Windows line endings (the CR before each LF) from the text files under the given paths,
+# and names every file it changed on stderr. Run by the image build on what it ships, and by the
+# entrypoint on the workspace copies of home files, because a Windows clone checked out before
+# .gitattributes existed holds CRLF files that git reports as unchanged (TASK-023).
+#
+# Each file is rewritten in place (cat into it, not a new file), so its owner and mode stay.
+# Directories are searched without following symlinks; binary files are skipped.
+cr=$(printf '\r')
+[ $# -gt 0 ] || exit 0
+grep -rlI -- "$cr" "$@" 2>/dev/null | while IFS= read -r f; do
+    tmp=$(mktemp) || exit 1
+    sed 's/\r$//' "$f" > "$tmp" && cat "$tmp" > "$f"
+    rm -f "$tmp"
+    echo "yolobox-strip-crlf: removed Windows line endings from $f" >&2
+done
+exit 0
