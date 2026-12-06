@@ -29,7 +29,7 @@ When using Claude Code's "yolo mode", the AI can execute arbitrary commands with
 
 - **Base**: Ubuntu 24.04
 - **Node.js**: Latest LTS version
-- **.NET**: SDK 10.0
+- **.NET** (optional): SDK 10.0, on by default; build with `INSTALL_DOTNET=false` to leave it out
 - **Claude Code CLI**: Pre-installed
 - **pi-coding-agent** (optional): `@earendil-works/pi-coding-agent` with a body-timeout patch for slow LLM backends — see [pi-coding-agent](#pi-coding-agent-optional)
 - **anthropic-no-timeout extension** (optional): Custom Anthropic provider with disabled body timeout for long streaming responses — see [anthropic-no-timeout Extension](#anthropic-no-timeout-extension-optional)
@@ -44,6 +44,7 @@ When using Claude Code's "yolo mode", the AI can execute arbitrary commands with
 | `USERNAME` | `yolo` | The non-root user created in the container |
 | `GITHUB_USERNAME` | (empty) | If set, fetches SSH public keys from GitHub for authentication |
 | `INSTALL_PI` | `true` | Set to `false` to skip installing `pi-coding-agent`, its patch, and the `anthropic-no-timeout` extension |
+| `INSTALL_DOTNET` | `true` | Set to `false` to leave out the .NET 10 SDK (about 650 MB) |
 
 ## Usage
 
@@ -564,6 +565,10 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 - The browser stack's noVNC (6080) and DevTools (9222) are not published; reach the view through `ssh -L` (see [Browser stack](#browser-stack-optional))
 
 ## Changelog
+
+### 2026-12-06
+
+- **Optional .NET SDK (`INSTALL_DOTNET`).** Build with `INSTALL_DOTNET=false` to leave the .NET 10 SDK out of the image, about 650 MB smaller (2.62 GB → 1.74 GB). On by default, so existing boxes are unchanged. Compose and `yolobox-wslc.ps1` pass it from `.env` / `.env.wsl`.
 
 ### 2026-12-05
 

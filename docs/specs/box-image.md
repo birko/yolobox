@@ -1,7 +1,7 @@
 ---
 area: box-image
-generated-at: 5bcd4d5522104977bcddf9d963ca3f0f238a4159
-generated-on: 2026-12-05
+generated-at: 2c67d2c623550c2225ee0c26395176e072956139
+generated-on: 2026-12-06
 sources:
   - Dockerfile
   - home/yolo/.bash_history
@@ -45,7 +45,7 @@ shaped-by-unresolved: 0
 ## Purpose
 
 Defines the Ubuntu 24.04 image every box runs: the container user, a key-only SSH server, the
-developer toolset, Node.js, the .NET SDK, the Claude Code CLI and — when enabled — the pi coding
+developer toolset, Node.js, the Claude Code CLI and — when enabled — the .NET SDK and the pi coding
 agent with its extensions and skills. Everything a box can do at start-up is bounded by what this
 image installs; runtime configuration is layered on later by the container start.
 
@@ -107,7 +107,7 @@ The system SHALL, when the `GITHUB_USERNAME` build argument is non-empty, downlo
 
 ### Requirement: Developer toolset and runtimes
 
-The system SHALL install curl, vim, mc, wget, gpg, unzip, the SSH client, expect, sshpass, screen, tmux, sudo, git, libxml2-utils, jq and gettext-base, the .NET 10 SDK unconditionally, and the newest Node.js release of the major version in `NODE_VERSION` (22) taken from the official nodejs.org tarball, failing the build if no such release or no npm is found.
+The system SHALL install curl, vim, mc, wget, gpg, unzip, the SSH client, expect, sshpass, screen, tmux, sudo, git, libxml2-utils, jq and gettext-base, and the newest Node.js release of the major version in `NODE_VERSION` (22) taken from the official nodejs.org tarball, failing the build if no such release or no npm is found.
 
 #### Scenario: Node.js resolved from nodejs.org
 
@@ -120,6 +120,22 @@ The system SHALL install curl, vim, mc, wget, gpg, unzip, the SSH client, expect
 - **Given** the nodejs.org release index returns no 22.x version
 - **When** the image is built
 - **Then** the build fails instead of falling back to the distribution's older Node.js
+
+### Requirement: Optional .NET SDK
+
+The system SHALL, when the `INSTALL_DOTNET` build argument is `true` (the default), add Microsoft's package repository for the Ubuntu release and install `dotnet-sdk-10.0`; record the choice in the `INSTALL_DOTNET` environment variable; and when it is anything else, print `Skipping .NET SDK` and install neither the repository nor the SDK. `DOTNET_ROOT` and the `PATH` entries for it are set either way.
+
+#### Scenario: Default build
+
+- **Given** the image is built with default arguments
+- **When** the container user runs `dotnet --version`
+- **Then** it reports a 10.x SDK and `INSTALL_DOTNET` reads `true`
+
+#### Scenario: .NET switched off
+
+- **Given** the image is built with `INSTALL_DOTNET=false`
+- **When** the container user looks for `dotnet`
+- **Then** it is not installed, neither `/usr/share/dotnet` nor `/usr/lib/dotnet` exists, and `INSTALL_DOTNET` reads `false`
 
 ### Requirement: Optional pi coding agent and extensions
 
