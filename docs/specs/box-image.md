@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: 88c71ac85c0335555ef88ba11537c3b757fcc382
+generated-at: c3d1e8add00d9a71238be9150a86d4bf8c146c5b
 generated-on: 2026-12-06
 sources:
   - Dockerfile
@@ -107,7 +107,7 @@ The system SHALL, when the `GITHUB_USERNAME` build argument is non-empty, downlo
 
 ### Requirement: Developer toolset and runtimes
 
-The system SHALL install, without recommended packages, curl, vim, mc, wget, gpg, python3, unzip, xz-utils, bzip2, file, less, patch, xxd, the SSH client, expect, sshpass, screen, tmux, sudo, git, libxml2-utils, jq and gettext-base, and the newest Node.js release of the major version in `NODE_VERSION` (22) taken from the official nodejs.org tarball, failing the build if no such release or no npm is found.
+The system SHALL install, without recommended packages, curl, vim, wget, gpg, python3, unzip, xz-utils, bzip2, file, less, patch, xxd, the SSH client, tmux, sudo, git, jq and gettext-base, and the newest Node.js release of the major version in `NODE_VERSION` (22) taken from the official nodejs.org tarball, failing the build if no such release or no npm is found.
 
 #### Scenario: Only what the box uses
 
@@ -126,6 +126,22 @@ The system SHALL install, without recommended packages, curl, vim, mc, wget, gpg
 - **Given** the nodejs.org release index returns no 22.x version
 - **When** the image is built
 - **Then** the build fails instead of falling back to the distribution's older Node.js
+
+### Requirement: Optional extra tools
+
+The system SHALL, when the `INSTALL_EXTRAS` build argument is `true` (the default), install mc, expect, sshpass, screen and libxml2-utils without recommended packages; record the choice in the `INSTALL_EXTRAS` environment variable; and when it is anything else, print `Skipping extra tools` and install none of them.
+
+#### Scenario: Default build
+
+- **Given** the image is built with default arguments
+- **When** the container user looks for `mc`, `expect`, `sshpass`, `screen` and `xmllint`
+- **Then** all five are installed and `INSTALL_EXTRAS` reads `true`
+
+#### Scenario: Extras switched off
+
+- **Given** the image is built with `INSTALL_EXTRAS=false`
+- **When** the container user looks for the same five commands
+- **Then** none is installed and `INSTALL_EXTRAS` reads `false`
 
 ### Requirement: Optional .NET SDK
 

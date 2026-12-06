@@ -14,6 +14,8 @@ services:
         INSTALL_PI: ${INSTALL_PI:-true}
         # .NET 10 SDK (about 650 MB); set INSTALL_DOTNET=false to leave it out.
         INSTALL_DOTNET: ${INSTALL_DOTNET:-true}
+        # mc, expect, sshpass, screen, libxml2-utils; set INSTALL_EXTRAS=false to leave them out.
+        INSTALL_EXTRAS: ${INSTALL_EXTRAS:-true}
         # Optional browser stack (Chromium, virtual display, noVNC); off by default.
         INSTALL_BROWSER: ${INSTALL_BROWSER:-false}
         PLAYWRIGHT_VERSION:

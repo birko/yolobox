@@ -12,6 +12,7 @@ ARG GITHUB_USERNAME=""
 ARG INSTALL_PI=true
 ARG INSTALL_BROWSER=false
 ARG INSTALL_DOTNET=true
+ARG INSTALL_EXTRAS=true
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
@@ -24,7 +25,6 @@ ENV PATH=$PATH:$DOTNET_ROOT:$DOTNET_ROOT/tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     vim \
-    mc \
     wget \
     gpg \
     python3 \
@@ -40,16 +40,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xxd \
     openssh-client \
     openssh-server \
-    expect \
-    sshpass \
-    screen \
     tmux \
     sudo \
     git \
-    libxml2-utils \
     jq \
     gettext-base \
     && rm -rf /var/lib/apt/lists/*
+
+# Rarely used extra tools (optional, controlled by INSTALL_EXTRAS)
+RUN if [ "${INSTALL_EXTRAS}" = "true" ]; then \
+        set -eux; \
+        apt-get update; \
+        apt-get install -y --no-install-recommends mc expect sshpass screen libxml2-utils; \
+        rm -rf /var/lib/apt/lists/*; \
+    else \
+        echo "Skipping extra tools (INSTALL_EXTRAS=${INSTALL_EXTRAS})"; \
+    fi
 
 # Harden SSH configuration
 RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
@@ -286,6 +292,7 @@ ENV USERNAME=${USERNAME}
 ENV INSTALL_PI=${INSTALL_PI}
 ENV INSTALL_BROWSER=${INSTALL_BROWSER}
 ENV INSTALL_DOTNET=${INSTALL_DOTNET}
+ENV INSTALL_EXTRAS=${INSTALL_EXTRAS}
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && \
     chmod +x /usr/local/bin/entrypoint.sh
