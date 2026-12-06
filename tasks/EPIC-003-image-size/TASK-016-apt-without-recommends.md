@@ -3,7 +3,7 @@ id: TASK-016
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -44,4 +44,11 @@ Changes what the box contains for everyone: built on this fork; offered to krivu
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-016` — leave empty until then._
+_Drafted 2026-12-06 at pick._
+
+Before: default image 2.62 GB; toolset apt layer 371 MB, .NET layer 647 MB.
+
+1. `Dockerfile`, toolset step: `--no-install-recommends`; remove `software-properties-common`; add `python3`. The browser step already uses it; Playwright's `install --with-deps` runs its own apt and is left alone.
+2. `Dockerfile`, .NET step: `--no-install-recommends` too (it is an apt install); check `dotnet --version` still works.
+3. `tests/box-tools.bats`: as the box user, `python3` and `deepseek_override --help`; `git clone` over HTTPS and `curl https://` (certificates); `ssh -V`, `tmux -V`, `vim --version`, `jq`, `envsubst`; `software-properties-common` not installed. Network tests need the build machine's internet, like the build itself.
+4. Rebuild, full suite, measure layers and total; `docs/image-size.md`, README changelog, `/specs regen` box-image.
