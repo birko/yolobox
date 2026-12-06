@@ -3,7 +3,7 @@ id: TASK-015
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -44,4 +44,12 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-015` — leave empty until then._
+_Drafted 2026-12-06 at pick._
+
+Model: `INSTALL_BROWSER` (gated `RUN`, the flag recorded with `ENV` so tests adapt to the image).
+
+1. `Dockerfile`: `ARG INSTALL_DOTNET=true`; the Microsoft repo + `dotnet-sdk-10.0` step runs only when it is `true`, otherwise prints `Skipping .NET SDK (INSTALL_DOTNET=…)`; `ENV INSTALL_DOTNET=${INSTALL_DOTNET}` beside `ENV INSTALL_BROWSER`. `DOTNET_ROOT`/`PATH` stay.
+2. `docker-compose.yml` (`INSTALL_DOTNET: ${INSTALL_DOTNET:-true}`), `yolobox-wslc.ps1` (`--build-arg INSTALL_DOTNET=…`, default `true`), `.env.example`, `.env.wsl.example`.
+3. `tests/dotnet.bats`: the image records the flag; with it on, the box user's `dotnet --version` is 10.x; with it off, no `dotnet` and no `/usr/share/dotnet` or `/usr/lib/dotnet`.
+4. Build with `INSTALL_DOTNET=false`, run the suite against both images, record the size difference in `docs/image-size.md`.
+5. README (tools list, build options, changelog); `/specs regen` box-image.
