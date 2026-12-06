@@ -3,7 +3,7 @@ id: TASK-013
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: in-progress
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -30,10 +30,10 @@ Upstream-neutral: offer back.
 
 ## Acceptance criteria
 
-- [ ] The final image has pi-searxng's `dist/index.js` and its runtime dependencies, without TypeScript or dev dependencies
-- [ ] `web_search` and `web_fetch` work in pi as before
-- [ ] `INSTALL_PI=false` still skips it
-- [ ] Size before/after recorded
+- [x] The final image has pi-searxng's `dist/index.js` and its runtime dependencies, without TypeScript or dev dependencies
+- [x] `web_search` and `web_fetch` work in pi as before
+- [x] `INSTALL_PI=false` still skips it
+- [x] Size before/after recorded
 
 ## Out of scope
 
@@ -41,7 +41,7 @@ Upstream-neutral: offer back.
 
 ## Human test plan
 
-- [ ] In a built box with `SEARXNG_URL` set: pi `web_fetch` on a known page returns Markdown; `web_search` returns results
+- [x] In a built box with `SEARXNG_URL` set: pi `web_fetch` on a known page returns Markdown; `web_search` returns results
 
 ## Implementation plan
 
@@ -52,3 +52,13 @@ Approach changed from the Context's "separate stage": in the same build step, af
 1. `Dockerfile`: `npm prune --omit=dev --omit=peer` after the build.
 2. `tests/pi-web-tools.bats`: a stand-in model calls `web_fetch` and `internet_search` (stand-in page and SearXNG), checks the results come back; and TypeScript and the peer copy of pi are absent.
 3. Measure the image and layer before/after; record in `docs/image-size.md`; changelog.
+
+## Outcome
+
+_Closed 2026-12-06._
+
+- `npm prune --omit=dev --omit=peer` after the build, in the same step (approach change recorded in the plan). Image 2.86 GB → 2.62 GB; the pi-searxng layer 230 MB → 21.8 MB (`docs/image-size.md`).
+- Automated: `tests/pi-web-tools.bats` (3 tests) drives `web_fetch` and `internet_search` through pi against stand-ins and checks TypeScript and the peer copy of pi are gone. Full suite 44/44.
+- Human test run by the user on the Compose box: `web_fetch` of example.com returned Markdown; with `SEARXNG_URL` pointed at a temporary local SearXNG (from `deploy/searxng.portainer.yml`), `web_search` returned 10 results. The first search attempt failed only because the box's `.env` had no `SEARXNG_URL`.
+- `INSTALL_PI=false`: the prune is inside the existing gated `RUN`, so it is skipped with the rest.
+- Review: one-line Dockerfile change plus tests and docs; no security surface (removes packages, adds none).
