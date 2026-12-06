@@ -3,7 +3,7 @@ id: TASK-015
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: in-progress
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -30,9 +30,9 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Acceptance criteria
 
-- [ ] Default build still has `dotnet --version` 10.x
-- [ ] `INSTALL_DOTNET=false` builds without the SDK and the image is smaller by the recorded amount
-- [ ] Passed by Compose and wslc, documented; `docs/specs/box-image.md` regenerated
+- [x] Default build still has `dotnet --version` 10.x
+- [x] `INSTALL_DOTNET=false` builds without the SDK and the image is smaller by the recorded amount
+- [x] Passed by Compose and wslc, documented; `docs/specs/box-image.md` regenerated
 
 ## Out of scope
 
@@ -40,7 +40,7 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Human test plan
 
-- [ ] Build with `INSTALL_DOTNET=false` → `dotnet` not found in the box; with default → present
+- [x] Build with `INSTALL_DOTNET=false` → `dotnet` not found in the box; with default → present
 
 ## Implementation plan
 
@@ -53,3 +53,14 @@ Model: `INSTALL_BROWSER` (gated `RUN`, the flag recorded with `ENV` so tests ada
 3. `tests/dotnet.bats`: the image records the flag; with it on, the box user's `dotnet --version` is 10.x; with it off, no `dotnet` and no `/usr/share/dotnet` or `/usr/lib/dotnet`.
 4. Build with `INSTALL_DOTNET=false`, run the suite against both images, record the size difference in `docs/image-size.md`.
 5. README (tools list, build options, changelog); `/specs regen` box-image.
+
+## Outcome
+
+_Closed 2026-12-06._
+
+- `Dockerfile`: `ARG INSTALL_DOTNET=true`; the Microsoft repo + `dotnet-sdk-10.0` step is gated, off prints `Skipping .NET SDK (INSTALL_DOTNET=…)`; `ENV INSTALL_DOTNET` records the choice. Passed by `docker-compose.yml` and `yolobox-wslc.ps1`; in both `.env` examples; README (features, build arguments, changelog).
+- Size: default 2.62 GB, unchanged; with `INSTALL_DOTNET=false` **1.74 GB** (.NET layer 647 MB; 879 MB by `docker image inspect`). Recorded in `docs/image-size.md`.
+- Automated: `tests/dotnet.bats` (3 tests, adapts to the image). Full suite 47/47 against the default image and against an `INSTALL_DOTNET=false` image, so nothing else depends on .NET.
+- Human test run by the user: `dotnet --version` as the box user → `command not found` in the `INSTALL_DOTNET=false` image, `10.0.115` in the default one.
+- Spec: `docs/specs/box-image.md` regenerated; the diff (.NET moved from unconditional to a new optional requirement with two scenarios) is intended, D3.
+- Review: build-flag gating on the established `INSTALL_BROWSER` pattern; no security surface (no new dependency, input, secret or endpoint).
