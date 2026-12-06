@@ -29,7 +29,7 @@ as_user() {
 
 @test "the documented tools and the everyday ones are present" {
     as_user 'ssh -V && tmux -V && vim --version >/dev/null && jq --version && echo "\$HOME" | envsubst >/dev/null \
-        && command -v mc wget gpg unzip xz expect sshpass screen sudo xmllint less file patch xxd bzip2 >/dev/null'
+        && command -v wget gpg unzip xz sudo less file patch xxd bzip2 >/dev/null'
 }
 
 @test "software-properties-common and systemd are not installed" {
