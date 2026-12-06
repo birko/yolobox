@@ -19,18 +19,25 @@ ENV NODE_VERSION=22
 ENV DOTNET_ROOT=/usr/share/dotnet
 ENV PATH=$PATH:$DOTNET_ROOT:$DOTNET_ROOT/tools
 
-# Update system and install basic dependencies
-RUN apt-get update && apt-get install -y \
+# Update system and install basic dependencies. Without recommends, nothing else brings in
+# python3 (deepseek_override), xz-utils (the Node.js tarball) or the small everyday tools after it.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     vim \
     mc \
     wget \
     gpg \
-    software-properties-common \
+    python3 \
     apt-transport-https \
     ca-certificates \
     lsb-release \
     unzip \
+    xz-utils \
+    bzip2 \
+    file \
+    less \
+    patch \
+    xxd \
     openssh-client \
     openssh-server \
     expect \
@@ -129,7 +136,7 @@ RUN if [ "${INSTALL_DOTNET}" = "true" ]; then \
         dpkg -i packages-microsoft-prod.deb; \
         rm packages-microsoft-prod.deb; \
         apt-get update; \
-        apt-get install -y dotnet-sdk-10.0; \
+        apt-get install -y --no-install-recommends dotnet-sdk-10.0; \
         rm -rf /var/lib/apt/lists/*; \
     else \
         echo "Skipping .NET SDK (INSTALL_DOTNET=${INSTALL_DOTNET})"; \

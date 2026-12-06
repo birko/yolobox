@@ -568,6 +568,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-06
 
+- **About 200 MB smaller image (2.62 GB → 2.42 GB).** System packages are installed without their optional extras, which drops systemd, dbus and PackageKit, none of which a box runs. The unused `software-properties-common` is gone; `python3` (for `deepseek_override`) and `less`, `file`, `patch`, `xxd`, `bzip2` and `xz-utils` are now installed by name. The .NET SDK no longer brings its Native AOT pack, which could not work in the box anyway (no `clang`).
 - **Optional .NET SDK (`INSTALL_DOTNET`).** Build with `INSTALL_DOTNET=false` to leave the .NET 10 SDK out of the image, about 650 MB smaller (2.62 GB → 1.74 GB). On by default, so existing boxes are unchanged. Compose and `yolobox-wslc.ps1` pass it from `.env` / `.env.wsl`.
 
 ### 2026-12-05

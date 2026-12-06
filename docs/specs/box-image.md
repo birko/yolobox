@@ -1,6 +1,6 @@
 ---
 area: box-image
-generated-at: 2c67d2c623550c2225ee0c26395176e072956139
+generated-at: 88c71ac85c0335555ef88ba11537c3b757fcc382
 generated-on: 2026-12-06
 sources:
   - Dockerfile
@@ -107,7 +107,13 @@ The system SHALL, when the `GITHUB_USERNAME` build argument is non-empty, downlo
 
 ### Requirement: Developer toolset and runtimes
 
-The system SHALL install curl, vim, mc, wget, gpg, unzip, the SSH client, expect, sshpass, screen, tmux, sudo, git, libxml2-utils, jq and gettext-base, and the newest Node.js release of the major version in `NODE_VERSION` (22) taken from the official nodejs.org tarball, failing the build if no such release or no npm is found.
+The system SHALL install, without recommended packages, curl, vim, mc, wget, gpg, python3, unzip, xz-utils, bzip2, file, less, patch, xxd, the SSH client, expect, sshpass, screen, tmux, sudo, git, libxml2-utils, jq and gettext-base, and the newest Node.js release of the major version in `NODE_VERSION` (22) taken from the official nodejs.org tarball, failing the build if no such release or no npm is found.
+
+#### Scenario: Only what the box uses
+
+- **Given** the image is built with default arguments
+- **When** the container user runs `deepseek_override` without arguments, `git clone` over HTTPS and `curl https://…`
+- **Then** each works (the first printing its usage), and neither `software-properties-common` nor systemd is installed
 
 #### Scenario: Node.js resolved from nodejs.org
 
@@ -123,7 +129,7 @@ The system SHALL install curl, vim, mc, wget, gpg, unzip, the SSH client, expect
 
 ### Requirement: Optional .NET SDK
 
-The system SHALL, when the `INSTALL_DOTNET` build argument is `true` (the default), add Microsoft's package repository for the Ubuntu release and install `dotnet-sdk-10.0`; record the choice in the `INSTALL_DOTNET` environment variable; and when it is anything else, print `Skipping .NET SDK` and install neither the repository nor the SDK. `DOTNET_ROOT` and the `PATH` entries for it are set either way.
+The system SHALL, when the `INSTALL_DOTNET` build argument is `true` (the default), add Microsoft's package repository for the Ubuntu release and install `dotnet-sdk-10.0` without recommended packages; record the choice in the `INSTALL_DOTNET` environment variable; and when it is anything else, print `Skipping .NET SDK` and install neither the repository nor the SDK. `DOTNET_ROOT` and the `PATH` entries for it are set either way.
 
 #### Scenario: Default build
 

@@ -40,7 +40,7 @@ Changes what the box contains for everyone: built on this fork; offered to krivu
 
 ## Human test plan
 
-- [ ] In the built box: `deepseek_override --help` (usage printed), `git clone https://github.com/birko/yolobox /tmp/x`, `curl -sI https://github.com`, start tmux
+- [ ] In the built box: `deepseek_override` with no arguments (usage printed), `git clone https://github.com/birko/yolobox /tmp/x`, `curl -sI https://github.com`, start tmux
 
 ## Implementation plan
 
