@@ -11,6 +11,7 @@ ARG USER_GID=1000
 ARG GITHUB_USERNAME=""
 ARG INSTALL_PI=true
 ARG INSTALL_BROWSER=false
+ARG INSTALL_DOTNET=true
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
@@ -121,13 +122,18 @@ RUN if [ "${INSTALL_PI}" = "true" ]; then \
         echo "Skipping pi-coding-agent install (INSTALL_PI=${INSTALL_PI})"; \
     fi
 
-# Install .NET 10 SDK
-RUN wget https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb -O packages-microsoft-prod.deb && \
-    dpkg -i packages-microsoft-prod.deb && \
-    rm packages-microsoft-prod.deb && \
-    apt-get update && \
-    apt-get install -y dotnet-sdk-10.0 && \
-    rm -rf /var/lib/apt/lists/*
+# Install .NET 10 SDK (optional, controlled by INSTALL_DOTNET)
+RUN if [ "${INSTALL_DOTNET}" = "true" ]; then \
+        set -eux; \
+        wget https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb -O packages-microsoft-prod.deb; \
+        dpkg -i packages-microsoft-prod.deb; \
+        rm packages-microsoft-prod.deb; \
+        apt-get update; \
+        apt-get install -y dotnet-sdk-10.0; \
+        rm -rf /var/lib/apt/lists/*; \
+    else \
+        echo "Skipping .NET SDK (INSTALL_DOTNET=${INSTALL_DOTNET})"; \
+    fi
 
 # Create a non-root user with host-matching UID/GID, allow passwordless sudo
 RUN set -eux; \
@@ -272,6 +278,7 @@ WORKDIR /workspace
 ENV USERNAME=${USERNAME}
 ENV INSTALL_PI=${INSTALL_PI}
 ENV INSTALL_BROWSER=${INSTALL_BROWSER}
+ENV INSTALL_DOTNET=${INSTALL_DOTNET}
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && \
     chmod +x /usr/local/bin/entrypoint.sh

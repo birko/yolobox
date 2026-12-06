@@ -12,6 +12,8 @@ services:
         USER_GID: ${HOST_GID:-1000}
         GITHUB_USERNAME: ${GITHUB_USERNAME}
         INSTALL_PI: ${INSTALL_PI:-true}
+        # .NET 10 SDK (about 650 MB); set INSTALL_DOTNET=false to leave it out.
+        INSTALL_DOTNET: ${INSTALL_DOTNET:-true}
         # Optional browser stack (Chromium, virtual display, noVNC); off by default.
         INSTALL_BROWSER: ${INSTALL_BROWSER:-false}
         PLAYWRIGHT_VERSION:
