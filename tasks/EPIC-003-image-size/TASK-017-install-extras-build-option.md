@@ -3,7 +3,7 @@ id: TASK-017
 parent: EPIC-003
 feature: FEATURE-003
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P3
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -44,4 +44,11 @@ Docs rule (AGENTS.md): README incl. a dated `## Changelog` entry; any new variab
 
 ## Implementation plan
 
-_Populated by `/tasks plan TASK-017` — leave empty until then._
+_Drafted 2026-12-06 at pick._
+
+Model: `INSTALL_DOTNET` (TASK-015). Nothing in the image or its scripts uses the five tools (checked by grep).
+
+1. `Dockerfile`: `ARG INSTALL_EXTRAS=true`; remove `mc expect sshpass screen libxml2-utils` from the toolset step; a new apt step (`--no-install-recommends`, as TASK-016) installs them only when it is `true`, otherwise prints `Skipping extra tools (INSTALL_EXTRAS=…)`; `ENV INSTALL_EXTRAS` beside the other flags.
+2. `docker-compose.yml`, `yolobox-wslc.ps1`, `.env.example`, `.env.wsl.example`, README (features, build arguments, changelog).
+3. Tests: `tests/extras.bats` (flag recorded; tools present with it on, absent with it off); drop the five from `tests/box-tools.bats`.
+4. Build with `INSTALL_EXTRAS=false`, run the suite against both images, record the size; `/specs regen` box-image.
