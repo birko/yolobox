@@ -231,6 +231,18 @@ too. Without mirrored mode, connect from PowerShell: `ssh -p 33333 yolo@127.0.0.
 - The first build downloads everything again (images are not shared with Docker)
 - Windows only
 
+#### When wslc has no network
+
+WSL's container network can go down on the host while Windows itself stays online (seen with WSL 3.0.5 and
+`networkingMode=mirrored`). Then `.\yolobox-wslc.ps1 -Build` fails on Docker Hub with
+`network is unreachable`, and a starting box logs `Failed to connect to github.com port 443` followed by
+`entrypoint: warning - lifecycle skills not updated`. The box itself still starts and works offline.
+
+- Check it with `wslc pull busybox`. If that fails with `network is unreachable` too, the problem is WSL's
+  network, not yolobox.
+- `wsl --shutdown` did not bring it back; a Windows restart did, when it was seen.
+- Then fetch the skills inside the box with `lifecycle-skills-update`, or run the script again.
+
 ### Connect via SSH
 
 ```bash
@@ -575,6 +587,10 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 - The browser stack's noVNC (6080) and DevTools (9222) are not published; reach the view through `ssh -L` (see [Browser stack](#browser-stack-optional))
 
 ## Changelog
+
+### 2026-12-28
+
+- **Troubleshooting for wslc without network.** When WSL's container network is down on the host, wslc builds and a starting box cannot reach the internet; the README now says how to recognise it and how to recover. See [When wslc has no network](#when-wslc-has-no-network).
 
 ### 2026-12-06
 

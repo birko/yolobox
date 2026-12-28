@@ -3,7 +3,7 @@ id: TASK-022
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P3
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -15,7 +15,7 @@ blocks: []
 # findings: ids this task remediates — from a review/audit/harvest/drill pass, or from ordinary
 # field use with no pass behind it at all. Prefixes: see /tasks intake
 findings: [FIELD-005]
-pr: null
+pr: 26
 github-issue: null
 jira-key: null
 ---
@@ -50,9 +50,11 @@ when the entrypoint runs, not a slow or blocked connection. Whether it persists 
 
 ## Acceptance criteria
 
-- [ ] The cause is found: whether outbound network is missing only for the first seconds of a wslc container, or longer
-- [ ] On a fresh wslc box the lifecycle skills are updated at start (for example by waiting briefly for the network or retrying the fetch), or, if the runtime cannot be helped, the README says so and how to retry
-- [ ] The Compose box's start-up is not slowed when its network is up
+_Settled 2026-12-28 at pick, by the owner's choice: the runtime, not the box, was at fault, so the README route of the second criterion applies; no wait or retry is added at start._
+
+- [x] The cause is found: whether outbound network is missing only for the first seconds of a wslc container, or longer
+- [x] On a fresh wslc box the lifecycle skills are updated at start (for example by waiting briefly for the network or retrying the fetch), or, if the runtime cannot be helped, the README says so and how to retry
+- [x] The Compose box's start-up is not slowed when its network is up
 
 ## Out of scope
 
@@ -61,4 +63,17 @@ when the entrypoint runs, not a slow or blocked connection. Whether it persists 
 
 ## Human test plan
 
-- [ ] `.\yolobox-wslc.ps1 -Connect` on a fresh container with `LIFECYCLE_SKILLS=true` → `wslc container logs` shows no `lifecycle skills not updated` warning
+- [x] `.\yolobox-wslc.ps1 -Connect` on a fresh container with `LIFECYCLE_SKILLS=true` → `wslc container logs` shows no `lifecycle skills not updated` warning
+  - **Passed 2026-12-28:** the owner rebuilt and started the wslc box with `.\yolobox-wslc.ps1 -Build -Connect`; its log read `lifecycle-skills-update: updated https://github.com/birko/project-lifecycle-skills at d774fac`, with no warning.
+
+## Implementation plan
+
+_Drafted 2026-12-28 at pick._
+
+1. Re-test wslc on the owner's machine: outbound HTTPS from a throwaway box, `git ls-remote` at the first moment of fresh containers, a Docker Hub pull, and a throwaway box with `LIFECYCLE_SKILLS=true`.
+2. README: a "When wslc has no network" subsection under the wslc section (how to recognise it, what recovered it, how to retry), and a changelog entry.
+
+## Outcome
+
+- **Cause:** WSL's container network was down on the host, not missing for the first seconds of a box. On 2026-12-05 `wslc build` and plain `ubuntu:24.04` pulls failed with `network is unreachable` too, and `wsl --shutdown` did not help. After a Windows restart, on 2026-12-28: github.com from a throwaway wslc box 3 of 3 (about 0.2 s), `git ls-remote` to the lifecycle skills repo at the first moment of 3 fresh containers 3 of 3, `wslc pull busybox` fine, and a throwaway box with `LIFECYCLE_SKILLS=true` cloned the skills at d774fac with no warning.
+- A wait or retry at start would not help when the whole WSL network is down, and the box already warns and offers `lifecycle-skills-update`; so the README now says how to recognise it and recover. The entrypoint is unchanged, so the Compose start is too.
