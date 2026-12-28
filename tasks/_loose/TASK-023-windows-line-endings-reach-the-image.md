@@ -3,7 +3,7 @@ id: TASK-023
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: in-progress
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -50,10 +50,10 @@ unedited (identical to the repo's apart from CR) and was fixed in place with `se
 
 _Revised 2026-12-06 at pick, by the owner's choice: strip and report rather than fail the build, and repair the workspace copies rather than only warn. The Dockerfile already stripped CR from four scripts; this makes it cover everything the image ships._
 
-- [ ] An image build from a working tree with CRLF in a file the image ships removes the CR and names each such file in the build log
-- [ ] A clean (LF) tree builds as before, with no such message; CI unaffected
-- [ ] At start, the box removes trailing CR from the workspace copies of `.tmux.conf` and `.bash_history`, keeping their content, owner and mode, and logs a line naming each file it repaired
-- [ ] Tests for the stripping and the start-time repair; README troubleshooting note
+- [x] An image build from a working tree with CRLF in a file the image ships removes the CR and names each such file in the build log
+- [x] A clean (LF) tree builds as before, with no such message; CI unaffected
+- [x] At start, the box removes trailing CR from the workspace copies of `.tmux.conf` and `.bash_history`, keeping their content, owner and mode, and logs a line naming each file it repaired
+- [x] Tests for the stripping and the start-time repair; README troubleshooting note
 
 ## Out of scope
 
@@ -62,7 +62,14 @@ _Revised 2026-12-06 at pick, by the owner's choice: strip and report rather than
 
 ## Human test plan
 
-- [ ] On Windows: convert `home/yolo/.local/bin/deepseek_override` to CRLF (an editor, or `unix2dos`), build → the log names it and `deepseek_override` in the box prints its usage; restore the file → no such message
+- [x] On Windows: convert `home/yolo/.local/bin/deepseek_override` to CRLF (an editor, or `unix2dos`), build → the log names it and `deepseek_override` in the box prints its usage; restore the file → no such message
+  - **Passed 2026-12-28:** the CRLF build was run by the agent from a copy of the tree with 4 CRLF files (`deepseek_override`, `.tmux.conf` and their `/usr/local/bin` and entrypoint counterparts): each was named in the build log, and `deepseek_override` printed its usage. On the owner's Windows machine, a Compose rebuild from the clean clone logged nothing at build and `entrypoint: yolobox-strip-crlf: removed Windows line endings from /workspace/.home/.bash_history` at start. In that box `deepseek_override` printed its usage, tmux started with the owner's `.tmux.conf` without a warning, and no CR was left in either workspace file.
+
+## Outcome
+
+- `yolobox-strip-crlf` (installed to `/usr/local/bin`) removes CR at line ends from text files in place, keeping owner and mode, and names each file it changes. The build runs it on the home right after `COPY home/yolo/` and on the box's own files after the last `COPY`, replacing three per-file `sed` lines. The entrypoint runs it on the workspace `.tmux.conf` and `.bash_history` at each start.
+- Close review: the script first selected files with a CR anywhere in them, so a file with a CR in the middle of a line was reported as repaired on every start. It now selects only files with a CR at a line end, and `tests/crlf.bats` pins this; the test failed on the old image.
+- AGENTS.md gained the convention that every file the image copies goes through the script.
 
 ## Implementation plan
 

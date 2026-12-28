@@ -8,7 +8,7 @@
 # Directories are searched without following symlinks; binary files are skipped.
 cr=$(printf '\r')
 [ $# -gt 0 ] || exit 0
-grep -rlI -- "$cr" "$@" 2>/dev/null | while IFS= read -r f; do
+grep -rlI -- "$cr\$" "$@" 2>/dev/null | while IFS= read -r f; do
     tmp=$(mktemp) || exit 1
     sed 's/\r$//' "$f" > "$tmp" && cat "$tmp" > "$f"
     rm -f "$tmp"

@@ -22,18 +22,21 @@ teardown() {
         printf "set -g mouse on\r\nbind r source-file\r\n" > sub/crlf.conf
         printf "already\nunix\n" > lf.conf
         printf "\x00\r\n" > binary.bin
+        printf "progress\r100%%\n" > midline-cr.log
         chown 1000:1000 sub/crlf.conf && chmod 640 sub/crlf.conf
         yolobox-strip-crlf /tmp/t 2>&1
         echo "--"
         stat -c "%u:%g %a" sub/crlf.conf
         printf "set -g mouse on\nbind r source-file\n" | cmp - sub/crlf.conf && echo content-ok
-        printf "\x00\r\n" | cmp - binary.bin && echo binary-untouched'
+        printf "\x00\r\n" | cmp - binary.bin && echo binary-untouched
+        printf "progress\r100%%\n" | cmp - midline-cr.log && echo midline-untouched'
     [ "$status" -eq 0 ]
     [[ "$output" == *"removed Windows line endings from /tmp/t/sub/crlf.conf"* ]]
     [ "$(grep -c 'removed Windows line endings' <<<"$output")" -eq 1 ]
     [[ "$output" == *"1000:1000 640"* ]]
     [[ "$output" == *"content-ok"* ]]
     [[ "$output" == *"binary-untouched"* ]]
+    [[ "$output" == *"midline-untouched"* ]]
 }
 
 @test "the image ships no file with Windows line endings" {
