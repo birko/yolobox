@@ -3,7 +3,7 @@ id: FEATURE-003
 created: 2026-12-02
 owner: František Bereň
 # status — one of: idea, review (built, sign-off pending), done, dropped, superseded
-status: idea
+status: done
 # superseded-by: <FEATURE-NNN> — written by /feature decide when it supersedes this feature; absent otherwise
 ---
 
@@ -51,4 +51,4 @@ _Record the prototype decision explicitly — never leave it blank (see SKILL.md
   (e.g. "headless logic — the test suite is the proof"). **Pending/N/A** for stubs or superseded.
 - Lean toward actually building one for pure look/UX features, and a state-model playground when the feature adds or changes states; lean toward skipping for other headless logic.
 
-Pending
+Skipped — a change to how the image is built, with nothing to look at; the recorded measurements (docs/image-size.md) and the tests are the proof.
