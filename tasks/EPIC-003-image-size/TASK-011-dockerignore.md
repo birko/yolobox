@@ -40,7 +40,7 @@ Upstream-neutral: offer back to krivulcik/yolobox (cherry-pick onto `upstream/ma
 
 ## Human test plan
 
-N/A — fully covered by the CI build and the recorded context size
+N/A — fully covered by `tests/image-size.bats` (the build context leaves out `.git`, local settings and the lifecycle folders), added by TASK-024 after the FEATURE-003 review found the earlier claim, "the CI build", checked nothing
 
 ## Outcome
 
