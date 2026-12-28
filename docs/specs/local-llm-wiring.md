@@ -1,7 +1,7 @@
 ---
 area: local-llm-wiring
-generated-at: 4298d11c37ad327e2baede3d05234f1cc3e8a0b0
-generated-on: 2026-12-05
+generated-at: 8bcdd5c4c896708adc3c22d8a9c9771f6172c788
+generated-on: 2026-12-28
 sources:
   - entrypoint.sh
   - home/yolo/.pi/agent/extensions/anthropic-no-timeout/index.ts

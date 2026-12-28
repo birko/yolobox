@@ -1,7 +1,7 @@
 ---
 area: launchers
-generated-at: e1d6d7ee7cfb7e0e3083f399d0fd32a06d1fe45d
-generated-on: 2026-12-05
+generated-at: 8bcdd5c4c896708adc3c22d8a9c9771f6172c788
+generated-on: 2026-12-28
 sources:
   - docker-compose.yml
   - docker-compose.yml.template
@@ -9,7 +9,7 @@ sources:
   - yolobox-wslc.ps1
   - .env.example
   - .env.wsl.example
-shaped-by: [FEATURE-001, FEATURE-002]
+shaped-by: [FEATURE-001, FEATURE-002, FEATURE-003]
 shaped-by-derived: true
 shaped-by-unresolved: 0
 ---
@@ -27,7 +27,7 @@ environment, a published SSH port and a mounted workspace.
 
 ### Requirement: Docker Compose launch
 
-The system SHALL, through `docker-compose.yml`, build the image from the repository's Dockerfile with `USERNAME` (from `YOLO_USERNAME`, default `yolo`), `USER_UID` / `USER_GID` (from `HOST_UID` / `HOST_GID`, default 1000), `GITHUB_USERNAME`, `INSTALL_PI` (default `true`) and, only when set, `PI_SUBAGENTS_REPO` / `PI_SUBAGENTS_REF` / `PI_SEARXNG_REPO` / `PI_SEARXNG_REF`; name the image `DOCKER_IMAGE` (default `yoloimage`) and the container and hostname `CONTAINER_NAME` (default `yolo-claudecode`); pass `HOST_UID`, `HOST_GID`, `LLM_ENDPOINT`, `LLM_API_KEY`, `LLM_API`, the four `CLAUDE_*` settings, `SEARXNG_URL` and the three `LIFECYCLE_SKILLS*` settings into the container; publish container port 22 on `HOST_PORT` (default 22222) and port 3000 on `127.0.0.1`:`APP_PORT` (default 4300, localhost only); mount `WORKSPACE_PATH` (default `$HOME/workspace/<container name>`, with `USERPROFILE` in place of an unset `HOME`, as in PowerShell) at `/workspace`; and restart the container unless it was stopped.
+The system SHALL, through `docker-compose.yml`, build the image from the repository's Dockerfile with `USERNAME` (from `YOLO_USERNAME`, default `yolo`), `USER_UID` / `USER_GID` (from `HOST_UID` / `HOST_GID`, default 1000), `GITHUB_USERNAME`, `INSTALL_PI`, `INSTALL_DOTNET` and `INSTALL_EXTRAS` (each default `true`), `INSTALL_BROWSER` (default `false`) and, only when set, `PI_SUBAGENTS_REPO` / `PI_SUBAGENTS_REF` / `PI_SEARXNG_REPO` / `PI_SEARXNG_REF` and the three `PLAYWRIGHT_VERSION` / `PLAYWRIGHT_MCP_VERSION` / `CHROME_DEVTOOLS_MCP_VERSION` pins; name the image `DOCKER_IMAGE` (default `yoloimage`) and the container and hostname `CONTAINER_NAME` (default `yolo-claudecode`); pass `HOST_UID`, `HOST_GID`, `LLM_ENDPOINT`, `LLM_API_KEY`, `LLM_API`, the four `CLAUDE_*` settings, `SEARXNG_URL` and the three `LIFECYCLE_SKILLS*` settings into the container; publish container port 22 on `HOST_PORT` (default 22222) and port 3000 on `127.0.0.1`:`APP_PORT` (default 4300, localhost only); mount `WORKSPACE_PATH` (default `$HOME/workspace/<container name>`, with `USERPROFILE` in place of an unset `HOME`, as in PowerShell) at `/workspace`; and restart the container unless it was stopped.
 
 #### Scenario: Defaults
 
@@ -71,7 +71,7 @@ The system SHALL, through `yolobox-redeploy.sh -n <name> [-i <image>] [-p <port>
 
 ### Requirement: WSL containers launch on Windows
 
-The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI`, any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values, and `USER_UID` / `USER_GID` from any set `HOST_UID` / `HOST_GID` when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 180 seconds until the SSH port answers with a greeting starting `SSH-` (an accepted connection that sends nothing does not count); and print how to connect, which with `INSTALL_BROWSER=true` includes `-L <BROWSER_PORT>:localhost:6080` (default 6080, or `-BrowserPort`) and the noVNC address, the same SSH arguments `-Connect` uses. With `-Connect` it SHALL open the SSH session only when the greeting came, and otherwise warn with the log command and not connect. It SHALL stop with an error when `wslc` is not installed.
+The system SHALL, through `yolobox-wslc.ps1`, read settings from the shell environment, then `.env.wsl` (or `-EnvFile`), then built-in defaults (SSH port 33333, app port 4444, container `wsl-yolo-claudecode`, image `wsl-yoloimage`, workspace `%USERPROFILE%\workspace\<container>`); build the image when `-Build` is given or it does not exist, passing `USERNAME`, `GITHUB_USERNAME`, `INSTALL_PI`, `INSTALL_DOTNET` and `INSTALL_EXTRAS` (each default `true`), `INSTALL_BROWSER` (default `false`), any set `PI_SUBAGENTS_*` / `PI_SEARXNG_*` values and browser version pins, and `USER_UID` / `USER_GID` from any set `HOST_UID` / `HOST_GID` when the installed `wslc` supports build arguments; recreate the container with SSH and app port 3000 published, the workspace mounted, and every non-empty runtime setting passed with `host.docker.internal` rewritten to `host.wslc.internal`; wait up to 180 seconds until the SSH port answers with a greeting starting `SSH-` (an accepted connection that sends nothing does not count); and print how to connect, which with `INSTALL_BROWSER=true` includes `-L <BROWSER_PORT>:localhost:6080` (default 6080, or `-BrowserPort`) and the noVNC address, the same SSH arguments `-Connect` uses. With `-Connect` it SHALL open the SSH session only when the greeting came, and otherwise warn with the log command and not connect. It SHALL stop with an error when `wslc` is not installed.
 
 #### Scenario: First run
 

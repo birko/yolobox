@@ -1,7 +1,7 @@
 ---
 area: box-image
-generated-at: 7d9b37fdd77d1cf7e39044a40db02216185b374a
-generated-on: 2026-12-06
+generated-at: 8bcdd5c4c896708adc3c22d8a9c9771f6172c788
+generated-on: 2026-12-28
 sources:
   - Dockerfile
   - yolobox-strip-crlf
