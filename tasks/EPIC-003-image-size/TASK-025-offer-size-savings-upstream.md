@@ -6,6 +6,7 @@ feature: null
 status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P3
+blocked: 'waiting on the maintainer: krivulcik/yolobox PR 11, and the question about the box-changing savings'
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
 assignee: agent
 created: 2026-12-28
@@ -35,9 +36,9 @@ commits, with no lifecycle file.
 
 ## Acceptance criteria
 
-- [ ] A PR to krivulcik/yolobox carries the neutral savings, on a branch cut from `upstream/master`, with no file from `AGENTS.md`, `CLAUDE.md`, `docs/`, `tasks/` or the CI workflow
+- [x] A PR to krivulcik/yolobox carries the neutral savings, on a branch cut from `upstream/master`, with no file from `AGENTS.md`, `CLAUDE.md`, `docs/`, `tasks/` or the CI workflow
 - [ ] The maintainer is asked about the box-changing ones (an issue, or a note in the PR), and the answer is recorded here
-- [ ] The parts that depend on features upstream does not have (e.g. pi-searxng, if absent there) are left out and named
+- [x] The parts that depend on features upstream does not have (e.g. pi-searxng, if absent there) are left out and named
 
 ## Out of scope
 
@@ -54,3 +55,7 @@ _Drafted 2026-12-28 at pick. The owner set the scope: image size only, nothing o
 1. Branch `upstream/size-savings` from `upstream/master` in a temporary worktree. Upstream is 82 commits behind, so cherry-picks conflict: apply the three neutral changes by hand to upstream's Dockerfile — `npm cache clean --force` in the three npm steps (TASK-014), `npm prune --omit=dev --omit=peer` after the pi-searxng build (TASK-013), a `.dockerignore` fitted to upstream's tree (TASK-011) — plus one changelog entry.
 2. Build upstream as-is and with the change; record both sizes and use them in the PR and changelog.
 3. Show the owner the diff and the PR text; push to the fork and open the PR to krivulcik/yolobox only on their go-ahead, with a note asking the maintainer about the box-changing savings (D4, `INSTALL_DOTNET`, `INSTALL_EXTRAS`).
+
+## Progress log
+
+- 2026-12-28 — `upstream/size-savings` (one commit, cut from `upstream/master`, 3 files: `Dockerfile`, `.dockerignore`, `README.md`) pushed to the fork and offered as krivulcik/yolobox PR 11. Measured on upstream's Dockerfile: 3.02 GB → 2.47 GB (551 MB); no npm cache left, pi-searxng without TypeScript or the second pi, `web_fetch` and `internet_search` work (the fork's `pi-web-tools.bats` tests 1–2; test 3 looks in the fork's `/opt` path, so its check was run by hand at upstream's path and passed). Nothing needed leaving out: upstream has pi-searxng. The PR asks the maintainer about the box-changing savings (D4, `INSTALL_DOTNET`, `INSTALL_EXTRAS`). Upstream has no CI, so its build was this local one.
