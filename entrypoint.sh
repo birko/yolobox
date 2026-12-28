@@ -199,6 +199,8 @@ link_persisted_item() {
 mkdir -p "$WORKSPACE_HOME"
 for item in "${LINK_FILES[@]}"; do link_persisted_item "$item" file; done
 for item in "${LINK_DIRS[@]}";  do link_persisted_item "$item" dir;  done
+# Copies seeded by an image built from a CRLF clone stay in the workspace across rebuilds.
+yolobox-strip-crlf "$WORKSPACE_HOME/.tmux.conf" "$WORKSPACE_HOME/.bash_history" 2>&1 | sed 's/^/entrypoint: /'
 chown -R "${USERNAME}:${USERNAME}" "$WORKSPACE_HOME"
 for item in "${LINK_FILES[@]}" "${LINK_DIRS[@]}"; do
     chown -h "${USERNAME}:${USERNAME}" "$USER_HOME/$item" 2>/dev/null || true

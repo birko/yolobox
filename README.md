@@ -254,6 +254,15 @@ carried their own keys. Then `ssh` stops with `REMOTE HOST IDENTIFICATION HAS CH
 the change, remove the old entry, for example `ssh-keygen -R "[localhost]:22222"`, and connect again. At
 any other time, find out why the key changed before you accept it.
 
+#### Windows line endings
+
+A Windows clone checked out before the repository had its `.gitattributes` can hold files with
+Windows line endings that git reports as unchanged. The image build removes them from everything it
+ships and names each file in the build log (`yolobox-strip-crlf: removed Windows line endings from …`),
+and a box start does the same for the workspace copies of `.tmux.conf` and `.bash_history` that an
+earlier image left there. If you see those lines, fix the clone: check out again each named file that
+has no local changes, for example `rm home/yolo/.tmux.conf && git checkout -- home/yolo/.tmux.conf`.
+
 ### Run Claude in Yolo Mode
 
 Once connected to the container:
@@ -569,6 +578,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-06
 
+- **Windows line endings no longer break a box.** An image built from an older Windows clone could ship files with Windows line endings, so `deepseek_override` failed with `python3\r: No such file or directory` and tmux rejected `.tmux.conf`. The build now removes them from every file it ships and names each one, and a box start repairs the workspace copies of `.tmux.conf` and `.bash_history`. See [Windows line endings](#windows-line-endings).
 - **Optional extra tools (`INSTALL_EXTRAS`).** Build with `INSTALL_EXTRAS=false` to leave out `mc`, `expect`, `sshpass`, `screen` and `libxml2-utils` (about 30 MB). On by default, so existing boxes are unchanged. Compose and `yolobox-wslc.ps1` pass it from `.env` / `.env.wsl`.
 - **About 200 MB smaller image (2.62 GB → 2.42 GB).** System packages are installed without their optional extras, which drops systemd, dbus and PackageKit, none of which a box runs. The unused `software-properties-common` is gone; `python3` (for `deepseek_override`) and `less`, `file`, `patch`, `xxd`, `bzip2` and `xz-utils` are now installed by name. The .NET SDK no longer brings its Native AOT pack, which could not work in the box anyway (no `clang`).
 - **Optional .NET SDK (`INSTALL_DOTNET`).** Build with `INSTALL_DOTNET=false` to leave the .NET 10 SDK out of the image, about 650 MB smaller (2.62 GB → 1.74 GB). On by default, so existing boxes are unchanged. Compose and `yolobox-wslc.ps1` pass it from `.env` / `.env.wsl`.

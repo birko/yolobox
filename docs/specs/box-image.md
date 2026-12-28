@@ -1,9 +1,10 @@
 ---
 area: box-image
-generated-at: c3d1e8add00d9a71238be9150a86d4bf8c146c5b
+generated-at: 7d9b37fdd77d1cf7e39044a40db02216185b374a
 generated-on: 2026-12-06
 sources:
   - Dockerfile
+  - yolobox-strip-crlf
   - home/yolo/.bash_history
   - home/yolo/.selected_editor
   - home/yolo/.tmux.conf
@@ -202,6 +203,22 @@ The system SHALL, when the `INSTALL_BROWSER` build argument is `true` (default `
 - **Given** the image is built with `INSTALL_BROWSER=true`
 - **When** the container user runs `chromium --headless=new --no-sandbox --dump-dom` on a local page
 - **Then** the page is rendered, and `Xvfb`, `x11vnc`, `websockify` and noVNC's `vnc.html` are present
+
+### Requirement: No Windows line endings in shipped files
+
+The system SHALL install `yolobox-strip-crlf` into `/usr/local/bin` and, during the build, remove the carriage return before each line end from every text file copied into the user's home and from the box's own files in `/usr/local/bin` (`entrypoint.sh`, `deepseek_override`, `lifecycle-skills-update`, the browser commands) and `/opt/yolobox/skills`, keeping each file's owner and mode and naming every file it changed in the build log; binary files and symlinked directories are left alone.
+
+#### Scenario: Built from a clone with Windows line endings
+
+- **Given** the working tree holds `home/yolo/.local/bin/deepseek_override` and `entrypoint.sh` with Windows line endings
+- **When** the image is built
+- **Then** the build log names both files, and in the box `deepseek_override` runs and no shipped file contains a carriage return
+
+#### Scenario: Clean clone
+
+- **Given** every file in the working tree has Unix line endings
+- **When** the image is built
+- **Then** nothing is changed and no such line appears in the log
 
 ### Requirement: Claude Code and shell conveniences
 
