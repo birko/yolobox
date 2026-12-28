@@ -1,6 +1,6 @@
 # Tasks — yolobox
 
-_Generated 2026-12-28 12:01. Run `/tasks triage` to refresh. **Do not hand-edit** — changes will be overwritten._
+_Generated 2026-12-28 12:28. Run `/tasks triage` to refresh. **Do not hand-edit** — changes will be overwritten._
 
 ## Counts
 
@@ -8,10 +8,10 @@ _Generated 2026-12-28 12:01. Run `/tasks triage` to refresh. **Do not hand-edit*
 |--------------|--------------------|--------------------|---------------------|
 | planned      | 0                  | 0                  | —                   |
 | todo         | —                  | —                  | 1                   |
-| in-progress  | 2                  | 0                  | 0                   |
+| in-progress  | 1                  | 0                  | 0                   |
 | verify       | —                  | —                  | 0                   |
 | blocked      | —                  | —                  | 0                   |
-| done         | 1                  | 0                  | 23                  |
+| done         | 2                  | 0                  | 23                  |
 | cancelled    | 0                  | 0                  | 1                   |
 
 `todo` by priority: 1× P3.
@@ -22,14 +22,6 @@ _None_
 
 ## Tree
 
-> Parents out of step (1): EPIC-002 in-progress, every child closed → `/tasks close EPIC-002`, or keep it open.
-
-- EPIC-002 A browser you can watch and take over — in-progress (4/4 tasks done)
-  - (epic level) — 4/4 done
-    - [x] TASK-006 Optional browser stack in the image · FEATURE-002
-    - [x] TASK-007 browser-start and browser-stop commands · FEATURE-002
-    - [x] TASK-008 Wire Playwright MCP and chrome-devtools-mcp to the shared browser · FEATURE-002
-    - [x] TASK-009 SSH tunnel to the browser view from launchers and README · FEATURE-002
 - EPIC-003 Image size — in-progress (8/9 tasks done)
   - (epic level) — 8/9 done
     - [x] TASK-010 Measure the image size baseline · FEATURE-003
@@ -55,11 +47,17 @@ _None_
 - [x] [TASK-023](_loose/TASK-023-windows-line-endings-reach-the-image.md) Windows line endings in a clone reach the image unnoticed (P2, agent)
 - [x] [TASK-022](_loose/TASK-022-wslc-box-has-no-network-right-after-start.md) A fresh wslc box cannot reach github.com right after it starts (P3, agent)
 
-<details><summary>Completed (1 epic)</summary>
+<details><summary>Completed (2 epics)</summary>
 
 - EPIC-001 Lifecycle skills inside the box — done (2/2 tasks done)
   - (epic level) — 2/2 done
     - [x] TASK-004 Install lifecycle skills at container start · FEATURE-001
     - [x] TASK-005 pi uses lifecycle versions of clashing skills · FEATURE-001
+- EPIC-002 A browser you can watch and take over — done (4/4 tasks done)
+  - (epic level) — 4/4 done
+    - [x] TASK-006 Optional browser stack in the image · FEATURE-002
+    - [x] TASK-007 browser-start and browser-stop commands · FEATURE-002
+    - [x] TASK-008 Wire Playwright MCP and chrome-devtools-mcp to the shared browser · FEATURE-002
+    - [x] TASK-009 SSH tunnel to the browser view from launchers and README · FEATURE-002
 
 </details>
