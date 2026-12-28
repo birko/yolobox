@@ -3,7 +3,7 @@ id: TASK-022
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: in-progress
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P3
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -63,7 +63,8 @@ _Settled 2026-12-28 at pick, by the owner's choice: the runtime, not the box, wa
 
 ## Human test plan
 
-- [ ] `.\yolobox-wslc.ps1 -Connect` on a fresh container with `LIFECYCLE_SKILLS=true` → `wslc container logs` shows no `lifecycle skills not updated` warning
+- [x] `.\yolobox-wslc.ps1 -Connect` on a fresh container with `LIFECYCLE_SKILLS=true` → `wslc container logs` shows no `lifecycle skills not updated` warning
+  - **Passed 2026-12-28:** the owner rebuilt and started the wslc box with `.\yolobox-wslc.ps1 -Build -Connect`; its log read `lifecycle-skills-update: updated https://github.com/birko/project-lifecycle-skills at d774fac`, with no warning.
 
 ## Implementation plan
 
