@@ -3,7 +3,7 @@ id: TASK-025
 parent: EPIC-003
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: in-progress
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P3
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -46,3 +46,11 @@ commits, with no lifecycle file.
 ## Human test plan
 
 - [ ] The upstream PR's build passes, and the owner reads its diff for lifecycle files before sending it
+
+## Implementation plan
+
+_Drafted 2026-12-28 at pick. The owner set the scope: image size only, nothing of the fork's other additions (lifecycle skills, browser preview)._
+
+1. Branch `upstream/size-savings` from `upstream/master` in a temporary worktree. Upstream is 82 commits behind, so cherry-picks conflict: apply the three neutral changes by hand to upstream's Dockerfile — `npm cache clean --force` in the three npm steps (TASK-014), `npm prune --omit=dev --omit=peer` after the pi-searxng build (TASK-013), a `.dockerignore` fitted to upstream's tree (TASK-011) — plus one changelog entry.
+2. Build upstream as-is and with the change; record both sizes and use them in the PR and changelog.
+3. Show the owner the diff and the PR text; push to the fork and open the PR to krivulcik/yolobox only on their go-ahead, with a note asking the maintainer about the box-changing savings (D4, `INSTALL_DOTNET`, `INSTALL_EXTRAS`).
