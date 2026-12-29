@@ -3,7 +3,7 @@ id: TASK-026
 parent: null
 feature: null
 # status — one of: todo, in-progress, verify (code done, sign-off pending), done, cancelled
-status: todo
+status: done
 # blocked: <reason> — set by /tasks block, never by hand; status stays as it is; /tasks unblock removes it
 priority: P2
 # assignee — one of: agent (default), unassigned, human, or an installed agent type's name; ai is read as agent, never written
@@ -15,7 +15,7 @@ blocks: []
 # findings: ids this task remediates — from a review/audit/harvest/drill pass, or from ordinary
 # field use with no pass behind it at all. Prefixes: see /tasks intake
 findings: [FIELD-007]
-pr: null
+pr: 30
 github-issue: null
 jira-key: null
 ---
@@ -36,9 +36,9 @@ whose `.gitignore` carries the same entries.
 
 ## Acceptance criteria
 
-- [ ] `.dockerignore` keeps every path `.gitignore` ignores under `home/yolo/` out of the build context
-- [ ] A test puts each such file (with a probe value) into the build context and finds none of them in the image, and fails with the `.dockerignore` entries removed
-- [ ] Files the image needs from `home/yolo/` still arrive (the existing suites pass)
+- [x] `.dockerignore` keeps every path `.gitignore` ignores under `home/yolo/` out of the build context
+- [x] A test puts each such file (with a probe value) into the build context and finds none of them in the image, and fails with the `.dockerignore` entries removed
+- [x] Files the image needs from `home/yolo/` still arrive (the existing suites pass)
 
 ## Out of scope
 
@@ -55,3 +55,10 @@ _Drafted 2026-12-28._
 1. `.dockerignore`: add `home/yolo/.gitconfig`, `home/yolo/.config`, `home/yolo/.claude/`, `home/yolo/.claude.json` and `home/yolo/.pi/agent/extensions/*/node_modules/`, with a line saying they mirror `.gitignore`.
 2. `tests/image-size.bats` already builds from the repo context; add a test (or a new `tests/build-context.bats` if it reads better) that writes probe files at those paths for the run, builds the real image, and checks `/home/yolo` holds none of them; remove the probes in teardown.
 3. Prove it fails with the entries removed; README changelog entry under Security.
+
+## Outcome
+
+- `.dockerignore` now lists the five paths `.gitignore` ignores under `home/yolo/`, with a line pointing here.
+- `tests/image-size.bats` gained a test that puts a probe at each path (only where nothing exists, removing only its own probes), builds `FROM $IMAGE` with `COPY . /ctx`, and finds none of them in `/ctx/home/yolo` while `.bash_history` is there. It checks the build context, which is what `COPY home/yolo/` copies from, so it covers the image without a full rebuild per run. It failed with the new entries removed (`.gitconfig` reached the context).
+- Full suite on an image built from this branch: 61 of 61.
+- Not changed here: no spec covers the `.dockerignore`, and `docs/specs/.map.yml` does not list it.

@@ -590,6 +590,7 @@ for s in skills-disabled/*/; do n=$(basename "$s"); rm -f "skills/$n"; mv "$s" "
 
 ### 2026-12-28
 
+- **Local files under `home/yolo/` stay out of the image.** Files git ignores there (`.claude/`, `.claude.json`, `.gitconfig`, `.config`, extension `node_modules/`) were still copied into the image if present, and they can hold logins. The build now leaves them out.
 - **Troubleshooting for wslc without network.** When WSL's container network is down on the host, wslc builds and a starting box cannot reach the internet; the README now says how to recognise it and how to recover. See [When wslc has no network](#when-wslc-has-no-network).
 
 ### 2026-12-06
