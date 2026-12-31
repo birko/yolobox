@@ -1,24 +1,22 @@
 # Tasks — yolobox
 
-_Generated 2026-12-28 12:28. Run `/tasks triage` to refresh. **Do not hand-edit** — changes will be overwritten._
+_Generated 2026-12-30 11:05. Run `/tasks triage` to refresh. **Do not hand-edit** — changes will be overwritten._
 
 ## Counts
 
 | Status       | Epics              | Stories            | Tasks               |
 |--------------|--------------------|--------------------|---------------------|
 | planned      | 0                  | 0                  | —                   |
-| todo         | —                  | —                  | 1                   |
-| in-progress  | 1                  | 0                  | 0                   |
+| todo         | —                  | —                  | 0                   |
+| in-progress  | 1                  | 0                  | 1                   |
 | verify       | —                  | —                  | 0                   |
 | blocked      | —                  | —                  | 0                   |
-| done         | 2                  | 0                  | 23                  |
+| done         | 2                  | 0                  | 24                  |
 | cancelled    | 0                  | 0                  | 1                   |
-
-`todo` by priority: 1× P3.
 
 ## In progress now
 
-_None_
+- [TASK-025](EPIC-003-image-size/TASK-025-offer-size-savings-upstream.md) — Offer the image size savings to krivulcik/yolobox (P3, agent) taken: task/TASK-025
 
 ## Tree
 
@@ -33,7 +31,7 @@ _None_
     - [x] TASK-016 Install system packages without recommends · FEATURE-003
     - [x] TASK-024 Tests for the .dockerignore and the npm cache cleanup · FEATURE-003
     - [x] TASK-017 INSTALL_EXTRAS build option · FEATURE-003
-    - [ ] TASK-025 Offer the image size savings to krivulcik/yolobox
+    - [ ] TASK-025 Offer the image size savings to krivulcik/yolobox ← in-progress, taken: task/TASK-025
 
 ## Loose tasks
 
@@ -45,6 +43,7 @@ _None_
 - [x] [TASK-020](_loose/TASK-020-anthropic-no-timeout-missing-in-one-shot-pi.md) anthropic-no-timeout transport missing in one-shot pi (P2, agent)
 - [x] [TASK-021](_loose/TASK-021-wslc-connect-before-sshd-is-up.md) wslc -Connect logs in before sshd is up (P2, agent)
 - [x] [TASK-023](_loose/TASK-023-windows-line-endings-reach-the-image.md) Windows line endings in a clone reach the image unnoticed (P2, agent)
+- [x] [TASK-026](_loose/TASK-026-local-home-files-reach-the-image.md) Local files under home/yolo/ that git ignores still reach the image (P2, agent)
 - [x] [TASK-022](_loose/TASK-022-wslc-box-has-no-network-right-after-start.md) A fresh wslc box cannot reach github.com right after it starts (P3, agent)
 
 <details><summary>Completed (2 epics)</summary>
